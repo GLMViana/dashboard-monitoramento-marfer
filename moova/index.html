@@ -1,528 +1,1648 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
 <title>Moova Evolução</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..700&display=swap">
 <style>
-/* Layout: cream canvas, forest-green header band, white clinical cards with teal progress. */
+/* Layout: forest app bar flowing into a per-screen forest hero that carries the key numbers; content in stacked panels below; the patient side keeps phone width on any screen. */
 :root{
-  --bg:#EEEBE6; --surface:#FFFFFF; --soft:#F7F5F1; --ink:#1E2A21; --muted:#66716A;
-  --forest:#34483A; --forest-deep:#263629; --accent:#2E9C7E; --accent-ink:#1F7A62;
-  --accent-soft:#DDF1EA; --warn:#B8691F; --warn-soft:#FBEBD9; --line:#DCD8D1; --on-forest:#F3F1EC;
-  --danger:#B23B3B; --danger-soft:#F9E1E1;
+  --paper:#F0F3EE; --surface:#FFFFFF; --field:#FAFCF9; --sunken:#E8EDE6; --line:#DCE3D9; --line-2:#C3CEC1;
+  --ink:#112118; --ink-2:#4A5C51; --ink-3:#6F8073;
+  --forest:#1B3A2A; --forest-2:#24503A; --on-forest:#ECF4EE; --on-forest-2:#A8C3B2;
+  --leaf:#2E9A68; --leaf-ink:#1B7349; --leaf-soft:#DBF0E3; --mint:#93E2B4; --on-mint:#0F2A1C; --sun:#F3C270;
+  --amber-ink:#8A520A; --amber-soft:#FBEFD8; --coral-ink:#A3371F; --coral-soft:#FBE3DC;
+  --cta:#1B7349; --cta-fg:#FFFFFF; --on-leaf:#FFFFFF; --danger:#B53D27; --danger-fg:#FFFFFF;
+  --toast-bg:#12241A; --toast-fg:#EEF5F0; --focus:#2E9A68;
+  --t1:#DBF0E3; --t1i:#1B6B45; --t2:#FBEAD3; --t2i:#87500C; --t3:#DCE7F6; --t3i:#2A4D7A; --t4:#EDE4F6; --t4i:#5A3E7F;
+  --shadow:0 1px 2px rgba(17,33,24,.06), 0 10px 28px rgba(17,33,24,.09);
+  --f-display:"Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#131A15; --surface:#1D2720; --soft:#243029; --ink:#EEF2EC; --muted:#A3AEA6;
-    --forest:#22322A; --forest-deep:#18231C; --accent:#3DBE9C; --accent-ink:#7EDCC0;
-    --accent-soft:#1E3C33; --warn:#E8A063; --warn-soft:#3A2B1C; --line:#33413A; --on-forest:#EEF2EC;
-    --danger:#E37B7B; --danger-soft:#3D2222;
+    --paper:#0C140F; --surface:#141F18; --field:#101912; --sunken:#1B2920; --line:#24352B; --line-2:#344A3C;
+    --ink:#E5EEE7; --ink-2:#A3B4A8; --ink-3:#7C8E82;
+    --forest:#112619; --forest-2:#1A3626; --on-forest:#E5EEE7; --on-forest-2:#8FAE9B;
+    --leaf:#45C285; --leaf-ink:#82DBAC; --leaf-soft:#173527; --mint:#93E2B4; --on-mint:#0F2A1C; --sun:#F3C270;
+    --amber-ink:#F2C47F; --amber-soft:#382A14; --coral-ink:#F39B87; --coral-soft:#3A1E18;
+    --cta:#45C285; --cta-fg:#08180F; --on-leaf:#08180F; --danger:#EC7A63; --danger-fg:#1A0B07;
+    --toast-bg:#26402F; --toast-fg:#EEF5F0; --focus:#82DBAC;
+    --t1:#173527; --t1i:#82DBAC; --t2:#382A14; --t2i:#F2C47F; --t3:#172839; --t3i:#9CC0EC; --t4:#291F37; --t4i:#C9AEEB;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.4);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#131A15; --surface:#1D2720; --soft:#243029; --ink:#EEF2EC; --muted:#A3AEA6;
-  --forest:#22322A; --forest-deep:#18231C; --accent:#3DBE9C; --accent-ink:#7EDCC0;
-  --accent-soft:#1E3C33; --warn:#E8A063; --warn-soft:#3A2B1C; --line:#33413A; --on-forest:#EEF2EC;
-  --danger:#E37B7B; --danger-soft:#3D2222;
+  --paper:#0C140F; --surface:#141F18; --field:#101912; --sunken:#1B2920; --line:#24352B; --line-2:#344A3C;
+  --ink:#E5EEE7; --ink-2:#A3B4A8; --ink-3:#7C8E82;
+  --forest:#112619; --forest-2:#1A3626; --on-forest:#E5EEE7; --on-forest-2:#8FAE9B;
+  --leaf:#45C285; --leaf-ink:#82DBAC; --leaf-soft:#173527; --mint:#93E2B4; --on-mint:#0F2A1C; --sun:#F3C270;
+  --amber-ink:#F2C47F; --amber-soft:#382A14; --coral-ink:#F39B87; --coral-soft:#3A1E18;
+  --cta:#45C285; --cta-fg:#08180F; --on-leaf:#08180F; --danger:#EC7A63; --danger-fg:#1A0B07;
+  --toast-bg:#26402F; --toast-fg:#EEF5F0; --focus:#82DBAC;
+  --t1:#173527; --t1i:#82DBAC; --t2:#382A14; --t2i:#F2C47F; --t3:#172839; --t3i:#9CC0EC; --t4:#291F37; --t4i:#C9AEEB;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.4);
   color-scheme:dark;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;
-  padding-inline:max(16px, env(safe-area-inset-left,0px)) max(16px, env(safe-area-inset-right,0px));
-  padding-bottom:40px;min-height:100%}
-h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--forest);z-index:35}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--leaf-ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.boot{padding:64px 16px;text-align:center;color:var(--ink-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* Header band */
-.top{background:var(--forest);color:var(--on-forest);margin:0 calc(-1*max(16px, env(safe-area-inset-left,0px))) 28px;padding:22px max(16px, env(safe-area-inset-left,0px)) 26px}
-.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:11px;opacity:.75;margin-bottom:4px}
-.brand h1{font-size:30px;line-height:1.1}
-.brand p{margin:6px 0 0;opacity:.8;font-size:14px}
-.nav{display:flex;gap:8px;flex-wrap:wrap}
-.tabs{display:flex;gap:6px;background:var(--forest-deep);padding:4px;border-radius:999px}
-.tabs button{background:none;border:0;color:var(--on-forest);opacity:.7;padding:8px 16px;border-radius:999px;font-weight:500}
-.tabs button[aria-selected="true"]{background:var(--accent);opacity:1;color:#fff}
-.ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:var(--on-forest);padding:8px 14px;border-radius:999px;font-size:13px}
+/* frame */
+.in{width:100%;max-width:1080px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in.mid{max-width:900px}
+.in.narrow{max-width:600px}
+.content{padding-block:20px 104px}
+.stack{display:grid;gap:14px}
+.lift{margin-top:-24px;position:relative}
+.muted{color:var(--ink-2);font-size:13.5px}
+.hint{color:var(--ink-3);font-size:13px}
 
-/* Cards and sections */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;display:block;width:100%}
-button.card:hover{border-color:var(--accent)}
-.card h3{font-size:19px;margin-bottom:4px}
-.sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-.sec>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.sec>header h2{font-size:21px}
-.muted{color:var(--muted);font-size:13px}
-.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
-.pill.warn{background:var(--warn-soft);color:var(--warn)}
-.pill.done{background:var(--accent);color:#fff}
-.pac-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
-.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:10px 0 8px;border:1px solid var(--line)}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-ink));border-radius:999px;transition:width .4s ease}
+/* app bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--forest);color:var(--on-forest)}
+.bar .in{display:flex;align-items:center;gap:10px;height:62px}
+.logo{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:4px 6px 4px 0;color:inherit;font:700 18px/1 var(--f-display);letter-spacing:-.02em;white-space:nowrap;border-radius:10px}
+.logo em{font-style:normal;font-weight:500;color:var(--mint)}
+.mark{display:inline-grid;place-items:center;background:var(--mint);border-radius:30%;flex:0 0 auto}
+.bar-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.live{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--on-forest-2);font-size:12.5px;font-weight:650;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--sun);flex:0 0 auto}
+.live.on{color:var(--on-forest)}
+.live.on i{background:var(--mint);animation:ping 2.2s infinite}
+.live.off i{background:#F08A72}
+.live.light{background:var(--leaf-soft);color:var(--leaf-ink)}
+.live.light i{background:var(--leaf)}
+.role{font-size:12.5px;font-weight:650;color:var(--on-forest-2);padding:0 2px}
+.iconbtn{width:40px;height:40px;flex:0 0 auto;display:inline-grid;place-items:center;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--on-forest)}
+.iconbtn:hover{background:rgba(255,255,255,.08)}
+.iconbtn.plain{border-color:var(--line);color:var(--ink-2)}
+.iconbtn.plain:hover{background:var(--sunken);color:var(--ink)}
+.iconbtn.sm{width:36px;height:36px;border-radius:10px}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(147,226,180,.55)}70%{box-shadow:0 0 0 7px rgba(147,226,180,0)}100%{box-shadow:0 0 0 0 rgba(147,226,180,0)}}
+@media (max-width:640px){.role{display:none}}
+@media (max-width:440px){.live{padding:0 10px}.live-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.logo{font-size:17px}}
 
-/* Buttons and forms */
-.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600}
-.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.small{padding:6px 10px;font-size:13px}
-.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger-soft)}
-.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.field{display:flex;flex-direction:column;gap:6px;flex:1 1 180px;min-width:0}
-.field label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
-input,select,textarea{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
-textarea{min-height:84px;resize:vertical}
-.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.item{background:var(--soft);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
-.item.flat{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
-.goal{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
-.goal input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);padding:0;background:none;border:0}
-.pct{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
-.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
-.check input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:0 0 auto}
-.check.on span{text-decoration:line-through;color:var(--muted)}
-.steps{margin:8px 0 0;padding-left:20px;font-size:14px}
-.steps li{margin:3px 0}
-.hist{display:grid;gap:12px}
-.hist .item{display:grid;gap:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
-.empty{border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:8px}
-.hero button{min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
-.hero button strong{font-family:"Playfair Display",Georgia,serif;font-size:24px;font-weight:600}
-.note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--forest);color:var(--on-forest);padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px);z-index:20}
-.top-band{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--forest);z-index:10}
-.sub{font-size:14px;margin:0 0 14px}
-.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.14em;font-weight:700;font-size:18px;color:var(--accent-ink)}
-@media (max-width:560px){ .brand h1{font-size:25px} .sec{padding:16px} }
-@media (prefers-reduced-motion:reduce){ .bar i{transition:none} }
+.aviso{background:var(--amber-soft);color:var(--amber-ink);font-size:14px;font-weight:550}
+.aviso .in{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.aviso .btn{margin-left:auto}
+
+/* hero bands */
+.hero{background:var(--forest);color:var(--on-forest);padding-block:6px 40px}
+.hero.tight{padding-bottom:20px}
+.hello{color:var(--on-forest-2);font-size:14.5px;font-weight:550;margin-bottom:6px}
+.hero h1{font:700 clamp(28px,6vw,42px)/1.04 var(--f-display);letter-spacing:-.03em;text-wrap:balance}
+.lead{color:var(--on-forest-2);font-size:16px;line-height:1.55;max-width:52ch;margin-top:12px}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.2);margin:4px 0 22px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--on-forest-2);font-weight:650;font-size:14px;white-space:nowrap;flex:0 0 auto}
+.tabs button:hover{color:var(--on-forest)}
+.tabs button.on{background:var(--mint);color:var(--on-mint)}
+.tabs button small{font-size:12px;opacity:.75;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.kpi{border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);min-width:0}
+.kpi b{display:block;font:700 34px/1 var(--f-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.kpi b small{font-size:.5em;font-weight:650;color:var(--on-forest-2);margin-left:2px;letter-spacing:0}
+.kpi span{display:block;margin-top:8px;font-size:13px;color:var(--on-forest-2);line-height:1.35}
+.kpi.warn b{color:var(--sun)}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* panels and type */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+.panel.raised{box-shadow:var(--shadow);border-color:transparent}
+.panel-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.panel-h h2{font:650 19px/1.2 var(--f-display);letter-spacing:-.015em}
+.panel-h .hint{display:block;margin-top:4px}
+.mini-h{font:650 15px/1.2 var(--f-display);margin-bottom:10px}
+.sep{height:1px;background:var(--line);margin:20px 0 16px}
+@media (max-width:560px){.panel{padding:16px;border-radius:20px}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:13px;border:1px solid transparent;font-weight:650;font-size:15px;line-height:1.2;text-decoration:none;text-align:center;transition:filter .15s, background-color .15s}
+.btn.cta{background:var(--cta);color:var(--cta-fg)}
+.btn.cta:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:var(--line-2);color:var(--ink)}
+.btn.ghost:hover{background:var(--sunken)}
+.btn.soft{background:var(--sunken);color:var(--ink)}
+.btn.soft:hover{filter:brightness(.97)}
+.btn.danger{background:var(--danger);color:var(--danger-fg)}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:11px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:4px 2px;font-size:13.5px;font-weight:650;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;border-radius:6px}
+.linkbtn:hover{color:var(--ink)}
+.linkbtn.danger{color:var(--coral-ink)}
+
+/* fields */
+.inp{display:block;width:100%;min-width:0;min-height:48px;padding:0 14px;border-radius:13px;border:1px solid var(--line-2);background:var(--field);color:var(--ink);font-size:16px;transition:border-color .15s, box-shadow .15s}
+.inp::placeholder{color:var(--ink-3)}
+.inp:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 3px var(--leaf-soft)}
+textarea.inp{min-height:104px;padding:12px 14px;resize:vertical;line-height:1.5}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23889A8D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.lbl{display:block;font-size:13.5px;font-weight:650;color:var(--ink-2);margin-bottom:7px}
+.lbl small{font-weight:500;color:var(--ink-3)}
+.form{display:grid;gap:16px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.form-acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.err{color:var(--coral-ink);background:var(--coral-soft);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.search{position:relative;display:block;flex:1 1 240px;min-width:0}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.search .inp{padding-left:42px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.addline{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:flex-start}
+.addline .inp{flex:1 1 260px}
+.addline .btn{flex:0 0 auto}
+
+/* chips, tags, avatars */
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:650;background:var(--sunken);color:var(--ink-2);line-height:1.2}
+.chip.ok{background:var(--leaf-soft);color:var(--leaf-ink)}
+.chip.warn{background:var(--amber-soft);color:var(--amber-ink)}
+.chip.bad{background:var(--coral-soft);color:var(--coral-ink)}
+.tag{display:inline-block;font:700 10.5px/1.6 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line-2);border-radius:6px;padding:0 6px;margin-left:8px;vertical-align:3px}
+.hero .tag{color:var(--on-forest-2);border-color:rgba(255,255,255,.25)}
+.cat{display:inline-block;justify-self:start;font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:7px;line-height:1.3}
+.av{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font:700 16px/1 var(--f-display);flex:0 0 auto}
+.av.lg{width:64px;height:64px;border-radius:20px;font-size:23px}
+.t1{background:var(--t1);color:var(--t1i)} .t2{background:var(--t2);color:var(--t2i)} .t3{background:var(--t3);color:var(--t3i)} .t4{background:var(--t4);color:var(--t4i)}
+
+/* ring + track */
+.ring{position:relative;display:inline-grid;place-items:center;flex:0 0 auto}
+.ring svg{position:absolute;inset:0}
+.ring-t{stroke:var(--sunken)}
+.ring-f{stroke:var(--leaf);transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.ring.on .ring-t{stroke:rgba(255,255,255,.13)}
+.ring.on .ring-f{stroke:var(--mint)}
+.ring b{position:relative;font-family:var(--f-display);font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.ring b small{font-size:.5em;font-weight:650;opacity:.75;margin-left:1px}
+.track{position:relative;height:12px;border-radius:999px;background:var(--sunken);overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--leaf);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+
+/* patient list */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.pcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;transition:border-color .15s, transform .15s, box-shadow .15s}
+.pcard:hover{border-color:var(--line-2);box-shadow:var(--shadow);transform:translateY(-1px)}
+.pc-tx{display:grid;gap:3px;min-width:0}
+.pc-tx strong{font:650 16.5px/1.25 var(--f-display);letter-spacing:-.01em;overflow-wrap:anywhere}
+.pc-meta{color:var(--ink-2);font-size:13.5px;overflow-wrap:anywhere}
+.pc-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px}
+.pc-date{color:var(--ink-3);font-size:12.5px}
+.skel{height:104px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(90deg,var(--sunken) 0%,var(--surface) 50%,var(--sunken) 100%);background-size:200% 100%;animation:sh 1.4s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* patient file (pro) */
+.ficha-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}
+.back{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px 0 4px;margin:0 0 0 -4px;border:0;border-radius:10px;background:transparent;color:var(--on-forest-2);font-weight:650;font-size:14px}
+.back:hover{color:var(--on-forest);background:rgba(255,255,255,.06)}
+.ficha-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ficha-id{flex:1 1 220px;min-width:0}
+.ficha-id h1{font-size:clamp(26px,5vw,38px);overflow-wrap:anywhere}
+.ficha-id p{color:var(--on-forest-2);margin-top:6px;font-size:14.5px}
+.ficha-acts{display:flex;gap:8px}
+.stats{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.stat{border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);display:grid;align-content:space-between;gap:10px;min-width:0}
+.stat-l{font-size:12.5px;color:var(--on-forest-2);font-weight:550;line-height:1.3}
+.stat-n{font:700 28px/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat-n small{font-size:.5em;color:var(--on-forest-2);font-weight:650;margin-left:3px;letter-spacing:0}
+.stat-n.txt{font-size:19px;letter-spacing:-.01em}
+.stat.main{display:flex;align-items:center;gap:16px}
+.stat.main .stat-v{display:block;font-size:14px;margin-top:6px;color:var(--on-forest);line-height:1.35}
+.stat.main .stat-v b{color:var(--mint)}
+.codebtn{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;border:1px dashed rgba(255,255,255,.32);background:transparent;color:var(--on-forest);border-radius:10px;padding:8px 9px;font:700 16px/1 var(--f-display);letter-spacing:.08em;width:100%;min-width:0}
+.codebtn:hover{background:rgba(255,255,255,.06)}
+.subtabs{margin:22px 0 0}
+@media (max-width:560px){.subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.subtabs button{justify-content:center;padding:0 4px;font-size:13.5px;gap:5px}}
+@media (max-width:400px){.subtabs button small{display:none}}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat.main{grid-column:1/-1}}
+
+/* goals */
+.goals{display:grid;gap:12px}
+.goal{border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px}
+.goal-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.goal-h strong{font-weight:650;font-size:15.5px;overflow-wrap:anywhere}
+.goal-v{font:750 26px/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--leaf-ink);flex:0 0 auto}
+.goal-v small{font-size:.55em;margin-left:1px}
+.rangewrap{position:relative;margin:8px 0 6px}
+.goal-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.goal-f .linkbtn{margin-left:auto}
+.delta{font-weight:750;font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--sunken);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.delta.up{background:var(--leaf-soft);color:var(--leaf-ink)}
+.delta.down{background:var(--coral-soft);color:var(--coral-ink)}
+.mk{position:absolute;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--ink);opacity:.4;left:calc(13px + (100% - 26px) * var(--m));transform:translateX(-50%);pointer-events:none}
+.range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.range:focus{outline:none}
+.range::-webkit-slider-runnable-track{height:12px;border-radius:999px;background:linear-gradient(90deg,var(--leaf) 0,var(--leaf) var(--v),var(--sunken) var(--v),var(--sunken) 100%)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:var(--surface);border:3px solid var(--leaf);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--leaf-soft)}
+.range::-moz-range-track{height:12px;border-radius:999px;background:var(--sunken)}
+.range::-moz-range-progress{height:12px;border-radius:999px;background:var(--leaf)}
+.range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--surface);border:3px solid var(--leaf)}
+.range.pain::-webkit-slider-runnable-track{background:linear-gradient(90deg,#3DAE74,#E2B04A,#DD6A50)}
+.range.pain::-moz-range-track{background:linear-gradient(90deg,#3DAE74,#E2B04A,#DD6A50)}
+.range.pain::-moz-range-progress{background:transparent}
+.range.pain::-webkit-slider-thumb{border-color:var(--ink-2)}
+.range.pain::-moz-range-thumb{border-color:var(--ink-2)}
+
+/* conducts */
+.conds{display:grid;gap:10px}
+.cond{display:grid;gap:6px;padding:14px 16px;border-radius:16px;background:var(--sunken);border:1px solid transparent}
+.cond-h{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);font-weight:650}
+.cond-h .linkbtn{margin-left:auto}
+.cond p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+
+/* routine (pro) */
+.rot{display:grid;gap:10px}
+.rot-i{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"tx sel today x";gap:10px 12px;align-items:center;padding:12px 12px 12px 16px;border:1px solid var(--line);border-radius:18px}
+.rot-tx{grid-area:tx;display:grid;gap:4px;min-width:0}
+.rot-tx strong{font-weight:650;overflow-wrap:anywhere}
+.rot-i .sel{grid-area:sel;min-height:40px;font-size:14px;width:auto;max-width:190px}
+.rot-i .today{grid-area:today}
+.rot-i .iconbtn{grid-area:x}
+.today{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;color:var(--ink-3);white-space:nowrap}
+.today.ok{color:var(--leaf-ink)}
+@media (max-width:640px){.rot-i{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tx x" "sel today"}.rot-i .sel{max-width:none;width:100%}.rot-i .today{justify-self:end}}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{display:grid;justify-items:center;gap:6px;padding:8px 0;border-radius:14px;border:1px solid transparent}
+.wd.hoje{border-color:var(--line-2)}
+.wd-l{font-size:11.5px;font-weight:750;color:var(--ink-3);letter-spacing:.04em}
+.wd.hoje .wd-l{color:var(--ink)}
+.wd-c{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;background:var(--sunken);color:var(--ink-2)}
+.wd.part .wd-c{background:var(--leaf-soft);color:var(--leaf-ink);box-shadow:inset 0 0 0 2px var(--leaf)}
+.wd.full .wd-c{background:var(--leaf);color:var(--on-leaf)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lgd{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--sunken)}
+.lgd.full{background:var(--leaf)}
+.lgd.part{background:var(--leaf-soft);box-shadow:inset 0 0 0 2px var(--leaf)}
+@media (max-width:380px){.wd-c{width:32px;height:32px;font-size:12.5px}}
+
+/* chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--ink-3);font-size:11.5px;font-family:var(--f-body);font-variant-numeric:tabular-nums}
+.chart .ln{fill:none;stroke:var(--leaf);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt{fill:var(--surface);stroke:var(--leaf);stroke-width:2}
+.chart .pt.end{fill:var(--leaf);stroke:var(--surface);stroke-width:2}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .hit:focus{outline:none}
+.chart .xh{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.chart .vend{fill:var(--ink);font:750 13px var(--f-display);font-variant-numeric:tabular-nums}
+.tip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:var(--toast-bg);color:var(--toast-fg);padding:7px 10px;border-radius:10px;font-size:12.5px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
+.tip b{font-variant-numeric:tabular-nums}
+
+/* sessions timeline */
+.timeline{display:grid}
+.tl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.tl:first-child{border-top:0;padding-top:2px}
+.tl-d{display:grid;justify-items:center;align-content:start;padding:9px 0;border-radius:14px;background:var(--sunken);height:max-content}
+.tl-day{font:750 22px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.tl-mon{font-size:11.5px;font-weight:750;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.tl-b{display:grid;gap:9px;min-width:0}
+.tl-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tl-h .linkbtn{margin-left:auto}
+.tl-n{font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl-g{display:flex;flex-wrap:wrap;gap:6px}
+.mini{display:inline-flex;gap:6px;align-items:baseline;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);max-width:100%}
+.mini b{color:var(--ink);font-variant-numeric:tabular-nums}
+.switch{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:650;font-size:14.5px;width:max-content;max-width:100%}
+.switch input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line-2);position:relative;transition:background .2s;flex:0 0 auto;margin:0;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked{background:var(--leaf)}
+.switch input:checked::after{transform:translateX(18px)}
+.eva{display:grid;gap:4px;padding:14px 16px;border-radius:16px;background:var(--sunken)}
+.eva-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.eva-v{font:750 24px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.eva-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
+
+/* library */
+.chips-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
+.fchip{flex:0 0 auto;min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font-weight:650;font-size:14px}
+.fchip:hover{color:var(--ink)}
+.fchip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.excard{display:grid;gap:9px;align-content:start;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;transition:border-color .15s, transform .15s, box-shadow .15s}
+.excard:hover{border-color:var(--line-2);box-shadow:var(--shadow);transform:translateY(-1px)}
+.excard strong{font:650 17px/1.25 var(--f-display);letter-spacing:-.01em}
+.excard p{color:var(--ink-2);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.excard-f{display:flex;gap:12px;align-items:center;color:var(--ink-3);font-size:12.5px;font-weight:650;flex-wrap:wrap}
+.excard-f span{display:inline-flex;align-items:center;gap:5px}
+.pick{display:grid;gap:8px;margin-top:14px}
+.pick li{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border:1px solid var(--line);border-radius:16px}
+.pick .tx{flex:1;min-width:0;display:grid;gap:4px}
+.pick .tx strong{font-weight:650;overflow-wrap:anywhere}
+
+/* patient plan */
+.pl-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.pl-top > div{min-width:0}
+.upd{display:inline-flex;align-items:center;gap:6px;color:var(--on-forest-2);font-size:13px;margin-top:10px}
+.pl-sum{margin-top:16px;color:var(--on-forest);font-size:15.5px;max-width:46ch}
+.count{font:750 22px/1 var(--f-display);font-variant-numeric:tabular-nums;padding:9px 12px;border-radius:12px;background:var(--sunken);flex:0 0 auto}
+.count.done{background:var(--leaf);color:var(--on-leaf)}
+.tasks{display:grid;gap:10px}
+.task{border:1px solid var(--line);border-radius:18px;transition:background-color .2s, border-color .2s}
+.task.done{background:var(--leaf-soft);border-color:transparent}
+.task-row{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px}
+.tick{width:36px;height:36px;flex:0 0 auto;border-radius:50%;border:2.5px solid var(--line-2);background:var(--surface);display:grid;place-items:center;color:var(--on-leaf);transition:transform .15s, background-color .2s, border-color .2s}
+.tick:active{transform:scale(.9)}
+.task.done .tick{background:var(--leaf);border-color:var(--leaf)}
+.task-tx{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px 4px;text-align:left;border-radius:10px;color:var(--ink)}
+.task-tx > span{display:grid;gap:2px;min-width:0;flex:1}
+.task-tx strong{font-weight:650;font-size:15.5px;overflow-wrap:anywhere}
+.task-tx small{color:var(--ink-2);font-size:13px}
+.task-tx svg{color:var(--ink-3);flex:0 0 auto}
+.task.done .task-tx strong{color:var(--leaf-ink)}
+.task-body{padding:2px 16px 16px 62px;display:grid;gap:14px;justify-items:start}
+.steps{display:grid;gap:9px;counter-reset:passo}
+.steps li{position:relative;padding-left:34px;font-size:14.5px;counter-increment:passo;min-height:24px}
+.steps li::before{content:counter(passo);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--sunken);color:var(--ink-2);font-size:12px;font-weight:750;display:grid;place-items:center}
+.task.done .steps li::before{background:var(--surface)}
+.cheer{display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--leaf-soft);color:var(--leaf-ink);font-weight:650}
+.pgoals{display:grid;gap:6px}
+.pgoal{padding:10px 12px;border-radius:14px;border:1px solid transparent}
+.pgoal-h{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px}
+.pgoal-h span{font-weight:600;overflow-wrap:anywhere}
+.pgoal-h b{font:750 18px/1 var(--f-display);font-variant-numeric:tabular-nums;flex:0 0 auto}
+@media (max-width:420px){.task-body{padding-left:16px}}
+
+/* entry + home */
+.hero.center{text-align:center;padding-block:30px 72px}
+.hero.center .in{display:grid;justify-items:center}
+.hero.center h1{margin-top:18px}
+.code-card{margin-top:-44px;position:relative;display:grid;gap:12px}
+.code-inp{text-align:center;font:750 30px/1 var(--f-display);letter-spacing:.42em;padding-left:.42em;min-height:66px;text-transform:uppercase}
+.code-inp::placeholder{letter-spacing:.3em}
+.soon{display:flex;gap:10px;align-items:flex-start;color:var(--ink-2);font-size:13.5px;background:var(--sunken);border-radius:14px;padding:12px 14px;margin-top:4px}
+.soon svg{flex:0 0 auto;margin-top:1px}
+.home-hero{background:var(--forest);color:var(--on-forest);padding-block:30px 44px;overflow:hidden}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center}
+.kicker{color:var(--mint);font-weight:650;font-size:14.5px;margin-bottom:14px}
+.home-hero h1{font:800 clamp(40px,8vw,70px)/.97 var(--f-display);letter-spacing:-.045em;text-wrap:balance}
+.home-hero h1 em{font-style:normal;color:var(--mint)}
+.roles{display:grid;gap:12px}
+.role-card{display:flex;align-items:center;gap:16px;text-align:left;width:100%;padding:18px;border-radius:22px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--on-forest);transition:background-color .2s, transform .2s}
+.role-card:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+.role-ic{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:var(--mint);color:var(--on-mint);flex:0 0 auto}
+.role-ic.alt{background:var(--sun)}
+.role-tx{flex:1;display:grid;gap:3px;min-width:0}
+.role-tx strong{font:700 18px/1.2 var(--f-display);letter-spacing:-.01em}
+.role-tx span{color:var(--on-forest-2);font-size:14px}
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:44px;position:relative}
+.journey::before,.journey::after{content:"";position:absolute;top:10px;height:2px;left:10%}
+.journey::before{right:10%;background:rgba(255,255,255,.16)}
+.journey::after{width:60%;background:var(--mint)}
+.jstep{display:grid;justify-items:center;gap:9px;text-align:center;position:relative;z-index:1}
+.jdot{width:22px;height:22px;border-radius:50%;background:var(--forest);border:2px solid rgba(255,255,255,.3)}
+.jstep.done .jdot{background:var(--mint);border-color:var(--mint)}
+.jstep.now .jdot{border:6px solid var(--mint)}
+.jstep span{font-size:12.5px;color:var(--on-forest-2);font-weight:650}
+.jstep.now span{color:var(--on-forest)}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:24px 18px}
+.feat{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:14px;align-content:start}
+.feat h3{font:650 17px/1.25 var(--f-display);letter-spacing:-.01em}
+.feat p{color:var(--ink-2);font-size:14px;margin-top:4px}
+.demo{border-radius:16px;background:var(--sunken);padding:14px}
+.demo .pgoal-h{margin-bottom:8px;font-size:14px}
+.demo-task{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:6px 0}
+.demo-task .tick{width:26px;height:26px;border-width:2px}
+.demo-task.done .tick{background:var(--leaf);border-color:var(--leaf)}
+.demo-task.done span{color:var(--ink-2)}
+.foot{color:var(--ink-3);font-size:13px;padding-bottom:44px}
+@media (max-width:820px){.home-grid{grid-template-columns:1fr;gap:28px}.feats{grid-template-columns:1fr}}
+@media (max-width:420px){.jstep span{font-size:11px}}
+
+/* empty states, toasts, sheets */
+.vazio{display:grid;justify-items:center;text-align:center;gap:8px;padding:28px 16px;border:1.5px dashed var(--line-2);border-radius:18px;color:var(--ink-2)}
+.vazio-ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--sunken);color:var(--ink-2);margin-bottom:4px}
+.vazio strong{color:var(--ink);font:650 16px/1.3 var(--f-display)}
+.vazio p{max-width:42ch;font-size:14px}
+.vazio .btn{margin-top:8px}
+.toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:grid;justify-items:center;gap:8px;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:min(540px,100%);padding:12px 12px 12px 16px;border-radius:16px;background:var(--toast-bg);color:var(--toast-fg);box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14.5px;font-weight:550;animation:up .25s ease-out}
+.toast.erro{background:var(--danger);color:var(--danger-fg)}
+.toast > svg{flex:0 0 auto;color:var(--mint)}
+.toast.erro > svg{color:inherit}
+.toast button{border:0;background:rgba(255,255,255,.1);color:var(--mint);font-weight:750;padding:6px 10px;border-radius:9px;flex:0 0 auto}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(6,14,9,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease-out}
+.sheet{width:100%;max-width:580px;max-height:calc(100% - 20px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border-radius:26px 26px 0 0;padding:8px max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet:focus{outline:none}
+.grab{width:42px;height:5px;border-radius:99px;background:var(--line-2);margin:4px auto 12px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sheet-h h2{font:700 21px/1.2 var(--f-display);letter-spacing:-.02em;overflow-wrap:anywhere}
+@media (min-width:720px){.scrim{align-items:center;padding:24px}.sheet{border-radius:26px;max-height:calc(100% - 48px);padding-top:22px}.grab{display:none}}
+@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.flash{animation:flash 2.8s ease-out}
+@keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--mint);border-color:var(--leaf)}100%{box-shadow:0 0 0 0 rgba(147,226,180,0)}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .flash{animation:none;box-shadow:0 0 0 3px var(--mint)}
+}
 </style>
-</head>
-<body>
-<div class="top-band" aria-hidden="true"></div>
-<header class="top">
-  <div class="wrap">
-    <div class="brand">
-      <small>Fisioterapia e reabilitação</small>
-      <h1>Moova Evolução</h1>
-      <p>Acompanhamento do paciente, da conduta à evolução.</p>
-    </div>
-    <nav class="nav" id="nav"></nav>
-  </div>
-</header>
-<main class="wrap" id="app" aria-live="polite"></main>
 
+<div id="app"><p class="boot">Carregando o Moova Evolução…</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.umd.js"></script>
 <script>
-/* ---------- helpers ---------- */
-const $ = s => document.querySelector(s);
-function h(tag, props, ...kids){
-  const n = document.createElement(tag);
-  if (props) for (const k in props){
-    const v = props[k];
-    if (v == null || v === false) continue;
-    if (k === 'on') { for (const ev in v) n.addEventListener(ev, v[ev]); }
-    else if (k === 'class') n.className = v;
-    else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled') n[k] = v;
-    else n.setAttribute(k, v === true ? '' : v);
-  }
-  for (const c of kids.flat(Infinity)){
-    if (c == null || c === false) continue;
-    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
-  }
-  return n;
-}
-const uid = (n = 8) => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
-const codigo = () => uid(6).toUpperCase();
-const hoje = () => new Date().toLocaleDateString('pt-BR');
-const media = objs => { const l = objs || []; return l.length ? Math.round(l.reduce((s, o) => s + (o.pct || 0), 0) / l.length) : 0; };
-const fmtData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }); };
+(function () {
+'use strict';
+const P = window.htmPreact;
+const raiz = document.getElementById('app');
+if (!P) { raiz.innerHTML = '<p class="boot">Não foi possível carregar o app. Confira a conexão e recarregue a página.</p>'; return; }
+const { html, render, useState, useEffect, useRef, useMemo } = P;
 
-let toastT;
-function toast(msg){
-  document.querySelectorAll('.toast').forEach(t => t.remove());
-  const t = h('div', { class: 'toast', role: 'status' }, msg);
-  document.body.append(t);
-  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600);
+/* ================= utilidades ================= */
+const clone = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const clamp = (n, a = 0, b = 100) => { const x = Number(n); return Math.max(a, Math.min(b, Math.round(Number.isFinite(x) ? x : 0))); };
+const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'x';
+const ALFA = 'abcdefghijkmnpqrstuvwxyz23456789';
+function rid(n = 10) { const r = crypto.getRandomValues(new Uint32Array(n)); let s = ''; for (let i = 0; i < n; i++) s += ALFA[r[i] % ALFA.length]; return s; }
+const ALFA_COD = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function novoCodigo() {
+  const usados = new Set(Object.values(S.pacientes).map(p => p.codigo));
+  let c = '';
+  do { c = ''; const r = crypto.getRandomValues(new Uint32Array(6)); for (const x of r) c += ALFA_COD[x % ALFA_COD.length]; } while (usados.has(c));
+  return c;
 }
+const media = objs => (Array.isArray(objs) && objs.length ? Math.round(objs.reduce((s, o) => s + clamp(o.pct), 0) / objs.length) : 0);
+const pad = n => String(n).padStart(2, '0');
+const diaKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function toDate(v) {
+  if (!v) return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  let m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v); if (m) return new Date(+m[3], +m[2] - 1, +m[1], 12);
+  m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12);
+  const d = new Date(v); return isNaN(d) ? null : d;
+}
+const fmtCurta = v => { const d = toDate(v); return d ? d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '').replace(' de ', ' ') : 'sem data'; };
+const fmtLonga = v => { const d = toDate(v); return d ? d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+const mesCurto = d => d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+function relativo(v) {
+  const d = toDate(v); if (!d) return '';
+  const s = (Date.now() - d.getTime()) / 1000;
+  if (s < 60) return 'agora mesmo';
+  const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+  if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
+  if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+  return rtf.format(-Math.round(s / 86400), 'day');
+}
+function diasDesde(v) { const d = toDate(v); if (!d) return Infinity; const a = new Date(); a.setHours(0, 0, 0, 0); const b = new Date(d); b.setHours(0, 0, 0, 0); return Math.round((a - b) / 86400000); }
+const iniciais = n => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+const tint = s => 't' + (1 + ([...String(s || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % 4));
+const primeiroNome = n => String(n || '').trim().split(/\s+/)[0] || '';
+const safeUrl = u => (typeof u === 'string' && /^https:\/\/\S+$/i.test(u.trim()) ? u.trim() : '');
+const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
+const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+function idadeTxt(i) { const n = parseInt(i, 10); if (!Number.isFinite(n)) return ''; return n === 0 ? 'menos de 1 ano' : n === 1 ? '1 ano' : `${n} anos`; }
+const FREQS = ['1x ao dia', '2x ao dia', '3x por semana', 'Dias alternados', 'Só na clínica'];
 
-/* ---------- state ---------- */
-const S = {
-  db: null, mode: 'home', tab: 'pacientes', atual: null, logado: null,
-  pacientes: {}, exercicios: {}, sessoes: {}, ready: false, erro: null
+/* ================= ícones ================= */
+const ICONS = {
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  chevL: '<polyline points="15 18 9 12 15 6"/>',
+  chevR: '<polyline points="9 18 15 12 9 6"/>',
+  chevD: '<polyline points="6 9 12 15 18 9"/>',
+  chevU: '<polyline points="18 15 12 9 6 15"/>',
+  play: '<polygon points="7 4 20 12 7 20 7 4"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  trend: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'
 };
-let subs = { pac: null, ex: null, ses: null };
-let sesPid = null;
+function Icon({ n, s = 20, w = 2 }) {
+  return html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${{ __html: ICONS[n] || '' }}></svg>`;
+}
+function Mark({ s = 32 }) {
+  return html`<span class="mark" style=${`width:${s}px;height:${s}px`}><svg viewBox="0 0 24 24" width=${Math.round(s * 0.64)} height=${Math.round(s * 0.64)} fill="none" style="stroke:var(--on-mint)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17.5 L8 7 L12 13.5 L16 7 L20.5 17.5"/></svg></span>`;
+}
 
-/* ---------- data layer ---------- */
-async function conectar(){
-  try { S.db = await window.claude?.use?.('db'); } catch (e) { S.db = null; }
-  if (!S.db){ S.erro = 'Não foi possível conectar ao banco de dados. Recarregue a página.'; render(); return; }
-  subs.pac = S.db.collection('pacientes').onSnapshot(snap => {
-    S.pacientes = {};
-    snap.docs.forEach(d => { if (d.exists) S.pacientes[d.id] = d.data(); });
-    S.ready = true; render();
-  }, e => { S.erro = msgErro(e); render(); });
-  subs.ex = S.db.collection('exercicios').onSnapshot(snap => {
-    S.exercicios = {};
-    snap.docs.forEach(d => { if (d.exists) S.exercicios[d.id] = d.data(); });
-    render();
-  }, e => { S.erro = msgErro(e); render(); });
-  render();
+/* ================= estado ================= */
+const S = {
+  mode: 'home', tab: 'pacientes', atual: null, sub: 'objetivos',
+  logado: null, codigoPendente: null, erroCodigo: null,
+  status: 'conectando', aviso: null, podeReconectar: false, db: null,
+  pacientes: {}, pacReady: false, exercicios: {}, exReady: false,
+  sessoes: {}, registros: {}, sheet: null, toasts: [], flash: {}
+};
+const ouvintes = new Set();
+let versao = 0;
+const emit = () => { versao++; ouvintes.forEach(f => f()); };
+function useStore() {
+  const [, setN] = useState(0);
+  const visto = useRef(versao);
+  visto.current = versao;
+  useEffect(() => {
+    const f = () => setN(n => n + 1);
+    ouvintes.add(f);
+    if (visto.current !== versao) f(); // algo mudou entre a renderização e a inscrição
+    return () => ouvintes.delete(f);
+  }, []);
 }
-function msgErro(e){
-  if (e?.code === 'quota_exceeded') return 'O banco cheio. Apague registros antigos para continuar.';
-  if (e?.code === 'invalid_argument') return 'Não foi possível salvar. Confira se você tem acesso de edição.';
-  return 'Conexão instável. Tente de novo em instantes.';
+function flash(chaves) {
+  if (!chaves.length) return;
+  const t = Date.now(); chaves.forEach(k => { S.flash[k] = t; });
+  setTimeout(() => { chaves.forEach(k => { if (S.flash[k] === t) delete S.flash[k]; }); emit(); }, 2900);
 }
-function seguirSessoes(pid){
-  if (sesPid === pid) return;
+const fl = k => (S.flash[k] ? ' flash' : '');
+function toast(msg, o = {}) {
+  const id = rid(6);
+  const resto = o.acao ? S.toasts.filter(t => !t.acao) : S.toasts; // só um "Desfazer" por vez
+  S.toasts = [...resto.slice(-2), { id, msg, ...o }]; emit();
+  setTimeout(() => { S.toasts = S.toasts.filter(t => t.id !== id); emit(); }, o.acao ? 6500 : 3800);
+}
+
+/* ================= normalização ================= */
+function norm(id, p) {
+  p = p && typeof p === 'object' ? p : {};
+  p.id = id;
+  p.nome = String(p.nome || 'Sem nome');
+  p.idade = p.idade == null ? '' : String(p.idade);
+  p.diagnostico = String(p.diagnostico || '');
+  p.responsavel = String(p.responsavel || '');
+  p.codigo = String(p.codigo || '').toUpperCase();
+  p.objetivos = (Array.isArray(p.objetivos) ? p.objetivos : []).filter(o => o && o.nome).map((o, i) => ({ id: String(o.id || `o${i}-${slug(o.nome)}`), nome: String(o.nome), pct: clamp(o.pct) }));
+  p.condutas = (Array.isArray(p.condutas) ? p.condutas : []).filter(c => c && c.texto).map((c, i) => ({ id: String(c.id || `c${i}`), texto: String(c.texto), data: c.data || '' }));
+  p.rotina = (Array.isArray(p.rotina) ? p.rotina : []).filter(r => r && r.nome).map((r, i) => ({
+    rid: String(r.rid || `${r.exId || 'ex'}-${i}`), exId: String(r.exId || ''), nome: String(r.nome),
+    categoria: String(r.categoria || 'Geral'), passos: Array.isArray(r.passos) ? r.passos.map(String).filter(Boolean) : [],
+    video: safeUrl(r.video), freq: String(r.freq || FREQS[0])
+  }));
+  if (p.ultimaSessao && !toDate(p.ultimaSessao.data)) p.ultimaSessao = null;
+  return p;
+}
+function normEx(id, e) {
+  e = e && typeof e === 'object' ? e : {};
+  return { id, titulo: String(e.titulo || 'Sem nome'), categoria: String(e.categoria || 'Geral'), passos: Array.isArray(e.passos) ? e.passos.map(String).filter(Boolean) : [], video: safeUrl(e.video), exemplo: !!e.exemplo, criadoEm: e.criadoEm || '' };
+}
+const semId = o => { const c = clone(o); delete c.id; return c; };
+const ordenarSessoes = arr => arr.sort((a, b) => ((toDate(b.data) || 0) - (toDate(a.data) || 0)));
+
+/* ================= banco de dados ================= */
+let subs = {};
+let foco = null;
+let timerVivo = null;
+const fila = {}, ocupado = {}, sombra = {};
+
+async function conectar() {
+  let db = null;
+  try { db = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) {
+    S.status = 'indisponivel';
+    S.aviso = 'Abra o Moova pelo link do Claude, com a sua conta conectada, para carregar os dados.';
+    S.podeReconectar = false; emit(); return;
+  }
+  S.db = db; assinarBase();
+}
+function assinarBase() {
+  Object.values(subs).forEach(u => { try { u && u(); } catch (e) {} });
+  subs = {};
+  S.status = 'conectando'; S.aviso = null; S.podeReconectar = false; emit();
+  clearTimeout(timerVivo);
+  timerVivo = setTimeout(() => {
+    if (S.status === 'conectando') { S.status = 'offline'; S.aviso = 'O banco de dados não respondeu. O que aparece pode estar desatualizado.'; S.podeReconectar = true; emit(); }
+  }, 10000);
+  subs.pac = S.db.collection('pacientes').onSnapshot(aoReceberPacientes, erroAssinatura);
+  subs.ex = S.db.collection('exercicios').onSnapshot(aoReceberExercicios, erroAssinatura);
+  const f = foco; foco = null; if (f) focar(f);
+}
+function marcarVivo(meta) {
+  if (meta && meta.fromCache) return;
+  clearTimeout(timerVivo);
+  if (S.status !== 'aovivo') { S.status = 'aovivo'; S.aviso = null; S.podeReconectar = false; }
+}
+function erroAssinatura(e) {
+  const revogado = e && e.code === 'revoked';
+  S.status = 'offline';
+  S.aviso = revogado ? 'O seu acesso a este app mudou. Peça um novo link para continuar.' : 'A conexão com o banco de dados caiu.';
+  S.podeReconectar = !revogado; emit();
+}
+function sobrepor(colecao, mapa, fn) {
+  const pre = colecao + '/';
+  for (const path in sombra) {
+    if (!path.startsWith(pre)) continue;
+    const id = path.slice(pre.length);
+    if (id.includes('/')) continue;
+    const o = sombra[path];
+    if (o.del) delete mapa[id]; else mapa[id] = fn(id, clone(o.set));
+  }
+  return mapa;
+}
+function aoReceberPacientes(snap) {
+  const antes = S.pacientes;
+  const mapa = {};
+  snap.docs.forEach(d => { if (d.exists) mapa[d.id] = norm(d.id, clone(d.data())); });
+  sobrepor('pacientes', mapa, norm);
+  const remoto = S.pacReady && !snap.metadata.hasPendingWrites;
+  S.pacientes = mapa; S.pacReady = true; marcarVivo(snap.metadata);
+  if (remoto) avisarMudancaPlano(antes, mapa);
+  if (S.atual && !mapa[S.atual]) { S.atual = null; focar(S.mode === 'pac' ? S.logado : null); }
+  if (S.codigoPendente) { const { cod, manual } = S.codigoPendente; tentarEntrar(cod, !manual); }
+  emit();
+}
+function aoReceberExercicios(snap) {
+  const mapa = {};
+  snap.docs.forEach(d => { if (d.exists) mapa[d.id] = normEx(d.id, clone(d.data())); });
+  S.exercicios = sobrepor('exercicios', mapa, normEx); S.exReady = true; marcarVivo(snap.metadata); emit();
+}
+function focar(pid) {
+  if (foco === pid) return;
   if (subs.ses) subs.ses();
-  sesPid = pid; subs.ses = null;
+  if (subs.reg) subs.reg();
+  subs.ses = subs.reg = null; foco = pid;
   if (!pid || !S.db) return;
-  subs.ses = S.db.collection('pacientes/' + pid + '/sessoes').onSnapshot(snap => {
-    S.sessoes[pid] = snap.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-    render();
-  }, e => { S.erro = msgErro(e); render(); });
+  subs.ses = S.db.collection(`pacientes/${pid}/sessoes`).onSnapshot(snap => {
+    const mapa = {};
+    snap.docs.forEach(d => { if (d.exists) mapa[d.id] = { ...clone(d.data()), id: d.id }; });
+    sobrepor(`pacientes/${pid}/sessoes`, mapa, (id, d) => ({ ...d, id }));
+    S.sessoes = { ...S.sessoes, [pid]: ordenarSessoes(Object.values(mapa)) };
+    marcarVivo(snap.metadata); emit();
+  }, erroAssinatura);
+  subs.reg = S.db.collection(`pacientes/${pid}/registros`).orderBy('dia', 'desc').limit(31).onSnapshot(snap => {
+    const antes = S.registros[pid];
+    const mapa = {};
+    snap.docs.forEach(d => { if (d.exists) mapa[d.id] = clone(d.data()); });
+    sobrepor(`pacientes/${pid}/registros`, mapa, (id, d) => d);
+    if (antes && !snap.metadata.hasPendingWrites && S.mode === 'pro' && S.atual === pid) avisarRegistro(pid, antes, mapa);
+    S.registros = { ...S.registros, [pid]: mapa };
+    marcarVivo(snap.metadata); emit();
+  }, erroAssinatura);
 }
-async function gravarPaciente(id){
-  try { await S.db.doc('pacientes/' + id).set(S.pacientes[id]); }
-  catch (e) { toast(msgErro(e)); }
+function avisarMudancaPlano(antes, depois) {
+  if (S.mode !== 'pac' || !S.logado) return;
+  const a = antes[S.logado], b = depois[S.logado];
+  if (!a || !b) return;
+  const chaves = [];
+  b.objetivos.forEach(o => { const v = a.objetivos.find(x => x.id === o.id); if (!v || v.pct !== o.pct || v.nome !== o.nome) chaves.push('obj:' + o.id); });
+  b.condutas.forEach(c => { if (!a.condutas.some(x => x.id === c.id)) chaves.push('cond:' + c.id); });
+  b.rotina.forEach(r => { const v = a.rotina.find(x => x.rid === r.rid); if (!v || v.freq !== r.freq) chaves.push('rot:' + r.rid); });
+  const saiu = b.objetivos.length < a.objetivos.length || b.condutas.length < a.condutas.length || b.rotina.length < a.rotina.length;
+  if (!chaves.length && !saiu) return;
+  flash(chaves);
+  toast('Sua fisioterapeuta atualizou o seu plano.', { icone: 'refresh' });
 }
-async function gravarExercicio(id, dados){
-  try { await S.db.doc('exercicios/' + id).set(dados); toast('Exercício salvo'); }
-  catch (e) { toast(msgErro(e)); }
-}
-
-/* ---------- navegação ---------- */
-function ir(patch){ Object.assign(S, patch); render(); window.scrollTo({ top: 0 }); }
-function abrirPaciente(id){ seguirSessoes(id); ir({ atual: id }); }
-function voltar(){ if (S.mode === 'fisio') { seguirSessoes(null); ir({ atual: null }); } else { ir({ logado: null, mode: 'home' }); } }
-
-function renderNav(){
-  const nav = $('#nav'); nav.replaceChildren();
-  if (S.mode === 'fisio' && !S.atual){
-    nav.append(h('div', { class: 'tabs', role: 'tablist' },
-      h('button', { role: 'tab', 'aria-selected': S.tab === 'pacientes', on: { click: () => ir({ tab: 'pacientes' }) } }, 'Pacientes'),
-      h('button', { role: 'tab', 'aria-selected': S.tab === 'exercicios', on: { click: () => ir({ tab: 'exercicios' }) } }, 'Biblioteca')));
-  }
-  if (S.mode !== 'home') nav.append(h('button', { class: 'ghost', on: { click: () => { seguirSessoes(null); ir({ mode: 'home', atual: null, logado: null }); } } }, 'Início'));
-  nav.append(h('button', { class: 'ghost', 'aria-label': 'Alternar entre modo diurno e noturno', on: { click: alternarTema } }, temaAtual() === 'dark' ? 'Modo diurno' : 'Modo noturno'));
-}
-function temaAtual(){
-  const t = document.documentElement.dataset.theme;
-  if (t) return t;
-  return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-function alternarTema(){
-  const novo = temaAtual() === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = novo;
-  try { localStorage.setItem('fk-tema', novo); } catch (e) {}
-  render();
-}
-try {
-  const salvo = localStorage.getItem('fk-tema');
-  if (salvo === 'dark' || salvo === 'light') document.documentElement.dataset.theme = salvo;
-} catch (e) {}
-
-/* ---------- telas ---------- */
-function telaHome(){
-  return h('section', null,
-    h('p', { class: 'sub' }, 'Quem está usando?'),
-    h('div', { class: 'hero' },
-      h('button', { class: 'card', on: { click: () => ir({ mode: 'fisio', tab: 'pacientes', atual: null }) } },
-        h('span', { class: 'eyebrow' }, 'Equipe'),
-        h('strong', null, 'Sou fisioterapeuta'),
-        h('span', { class: 'muted' }, 'Cadastre pacientes, defina objetivos, condutas e registre cada sessão.')),
-      h('button', { class: 'card', on: { click: () => ir({ mode: 'paciente', logado: null }) } },
-        h('span', { class: 'eyebrow' }, 'Família'),
-        h('strong', null, 'Sou paciente'),
-        h('span', { class: 'muted' }, 'Entre com o código que a fisioterapeuta te entregou e veja sua evolução e rotina.'))));
+function avisarRegistro(pid, antes, depois) {
+  const k = diaKey();
+  const a = (antes[k] && antes[k].feitos) || {}, b = (depois[k] && depois[k].feitos) || {};
+  const novos = Object.keys(b).filter(r => b[r] && !a[r]);
+  if (!novos.length) return;
+  const p = S.pacientes[pid]; if (!p) return;
+  const nomes = novos.map(r => (p.rotina.find(x => x.rid === r) || {}).nome).filter(Boolean);
+  flash(novos.map(r => 'rot:' + r).concat('dia:' + k));
+  toast(`${primeiroNome(p.nome)} concluiu ${nomes.length ? nomes.join(' e ') : 'um exercício'} em casa.`, { icone: 'check' });
 }
 
-function telaNovoPaciente(){
-  let nome, idade, dx;
-  const box = h('div', { class: 'sec' },
-    h('header', null, h('h2', null, 'Novo paciente'), h('span', { class: 'muted' }, 'Código de acesso gerado automaticamente')),
-    h('div', { class: 'row' },
-      h('div', { class: 'field' }, h('label', { for: 'np-nome' }, 'Nome da criança'), nome = h('input', { id: 'np-nome', placeholder: 'Ex.: Pedro Henrique' })),
-      h('div', { class: 'field', style: 'flex:0 1 120px' }, h('label', { for: 'np-idade' }, 'Idade'), idade = h('input', { id: 'np-idade', type: 'number', min: 0, max: 18, placeholder: 'anos' })),
-      h('div', { class: 'field' }, h('label', { for: 'np-dx' }, 'Diagnóstico'), dx = h('input', { id: 'np-dx', placeholder: 'Ex.: Síndrome de Down' }))),
-    h('div', { class: 'row', style: 'margin-top:14px' },
-      h('button', { class: 'btn', on: { click: async () => {
-        const n = nome.value.trim();
-        if (!n) return toast('Informe o nome da criança');
-        const id = uid(10);
-        const dados = { nome: n, idade: idade.value || '', diagnostico: dx.value.trim(), codigo: codigo(), criadoEm: new Date().toISOString(), objetivos: [], condutas: [], rotina: [] };
-        S.pacientes[id] = dados;
-        await gravarPaciente(id);
-        toast('Paciente criado. Código: ' + dados.codigo);
-        abrirPaciente(id);
-      } } }, 'Criar paciente'),
-      h('button', { class: 'btn line', on: { click: () => { box.remove(); } } }, 'Cancelar')));
-  return box;
+const espera = ms => new Promise(r => setTimeout(r, ms));
+function podeGravar() {
+  if (S.db) return true;
+  toast('Sem conexão com o banco de dados. Nada foi salvo.', { tom: 'erro', icone: 'alert' });
+  return false;
 }
-
-function telaListaPacientes(){
-  const ids = Object.keys(S.pacientes).sort((a, b) => S.pacientes[a].nome.localeCompare(S.pacientes[b].nome));
-  const wrap = h('section', null);
-  const topo = h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:14px' },
-    h('p', { class: 'sub', style: 'margin:0' }, ids.length ? ids.length + ' paciente' + (ids.length > 1 ? 's' : '') + ' em acompanhamento' : 'Nenhum paciente ainda'),
-    h('button', { class: 'btn', on: { click: () => { const f = $('#novo'); if (f) f.remove(); else wrap.prepend(h('div', { id: 'novo' }, telaNovoPaciente())); } } }, '+ Novo paciente'));
-  wrap.append(topo);
-  if (!ids.length) wrap.append(h('div', { class: 'empty' }, 'Cadastre o primeiro paciente. O código gerado é o que o paciente usa para entrar no app.'));
-  else wrap.append(h('div', { class: 'grid' }, ids.map(id => {
-    const p = S.pacientes[id]; const m = media(p.objetivos);
-    return h('button', { class: 'card', on: { click: () => abrirPaciente(id) } },
-      h('div', { class: 'pac-top' }, h('h3', null, p.nome), p.diagnostico ? h('span', { class: 'pill' }, p.diagnostico) : null),
-      h('div', { class: 'bar', role: 'img', 'aria-label': 'Progresso médio ' + m + '%' }, h('i', { style: 'width:' + m + '%' })),
-      h('div', { class: 'muted' }, m + '% dos objetivos · ' + (p.objetivos || []).length + ' objetivos · ' + (p.condutas || []).length + ' condutas'));
-  })));
-  return wrap;
-}
-
-function telaBiblioteca(){
-  const ids = Object.keys(S.exercicios).sort((a, b) => S.exercicios[a].titulo.localeCompare(S.exercicios[b].titulo));
-  let t, cat, passos, video;
-  const novo = h('div', { class: 'sec' },
-    h('header', null, h('h2', null, 'Novo exercício'), h('span', { class: 'muted' }, 'Um passo por linha')),
-    h('div', { class: 'row' },
-      h('div', { class: 'field' }, h('label', { for: 'ex-t' }, 'Nome'), t = h('input', { id: 'ex-t' })),
-      h('div', { class: 'field' }, h('label', { for: 'ex-c' }, 'Categoria'), cat = h('input', { id: 'ex-c', placeholder: 'Equilíbrio, força, coordenação...' }))),
-    h('div', { class: 'field', style: 'margin-top:12px' }, h('label', { for: 'ex-p' }, 'Passo a passo'), passos = h('textarea', { id: 'ex-p' })),
-    h('div', { class: 'field', style: 'margin-top:12px' }, h('label', { for: 'ex-v' }, 'Link do vídeo (opcional)'), video = h('input', { id: 'ex-v', placeholder: 'https://...' })),
-    h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn', on: { click: async () => {
-      if (!t.value.trim()) return toast('Dê um nome ao exercício');
-      const vid = video.value.trim();
-      if (vid && !/^https:\/\//.test(vid)) return toast('O vídeo precisa começar com https://');
-      const id = uid(10);
-      await gravarExercicio(id, { titulo: t.value.trim(), categoria: cat.value.trim() || 'Geral', passos: passos.value.split('\n').map(s => s.trim()).filter(Boolean), video: vid, criadoEm: new Date().toISOString() });
-      t.value = ''; cat.value = ''; passos.value = ''; video.value = '';
-    } } }, 'Salvar exercício')));
-  return h('section', null,
-    novo,
-    ids.length ? h('div', { class: 'grid' }, ids.map(id => exCard(id, S.exercicios[id], true))) :
-      h('div', { class: 'empty' }, 'A biblioteca está vazia. Cadastre exercícios para montar as rotinas dos pacientes.'));
-}
-
-function exCard(id, e, editavel){
-  return h('article', { class: 'card' },
-    h('div', { class: 'pac-top' }, h('h3', null, e.titulo), h('span', { class: 'pill' }, e.categoria || 'Geral')),
-    e.exemplo ? h('div', { class: 'muted' }, 'Exemplo ilustrativo') : null,
-    h('ol', { class: 'steps' }, (e.passos || []).map(p => h('li', null, p))),
-    e.video ? h('p', { style: 'margin:10px 0 0' }, h('a', { href: e.video, target: '_blank', rel: 'noopener' }, 'Abrir vídeo demonstrativo')) : null,
-    editavel ? h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn danger small', on: { click: async () => {
-      try { await S.db.doc('exercicios/' + id).delete(); toast('Exercício removido'); } catch (err) { toast(msgErro(err)); }
-    } } }, 'Remover')) : null);
-}
-
-function bloco(titulo, sub, corpo){
-  return h('section', { class: 'sec' }, h('header', null, h('h2', null, titulo), sub ? h('span', { class: 'muted' }, sub) : null), corpo);
-}
-
-function telaPaciente(id, editavel){
-  const p = S.pacientes[id];
-  if (!p) return h('div', { class: 'empty' }, 'Paciente não encontrado.');
-  const objs = p.objetivos || [];
-  const m = media(objs);
-  const sessoes = S.sessoes[id] || [];
-  const alertas = objs.filter(o => o.pct < 30).map(o => ({ t: 'Atenção: ' + o.nome, d: 'Progresso ainda baixo. Reveja a conduta ou a frequência.' }))
-    .concat(objs.filter(o => o.pct >= 80).map(o => ({ t: 'Quase lá: ' + o.nome, d: 'Objetivo perto do fim. Defina o próximo passo.' })));
-
-  const top = h('section', { class: 'sec' },
-    h('header', null, h('div', null, h('span', { class: 'eyebrow' }, editavel ? 'Ficha clínica' : 'Acompanhamento'), h('h2', { style: 'margin-top:4px' }, p.nome)),
-      h('span', { class: 'muted' }, [p.idade ? p.idade + ' anos' : '', p.diagnostico].filter(Boolean).join(' · '))),
-    h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end' },
-      h('div', { style: 'flex:1 1 260px;min-width:0' },
-        h('div', { class: 'muted' }, 'Progresso geral'),
-        h('div', { class: 'bar', role: 'img', 'aria-label': 'Progresso geral ' + m + '%' }, h('i', { style: 'width:' + m + '%' })),
-        h('div', { class: 'pct', style: 'font-size:26px' }, m + '%')),
-      editavel ? h('div', { style: 'text-align:right' }, h('div', { class: 'muted' }, 'Código de acesso do paciente'),
-        h('div', { class: 'code' }, p.codigo),
-        h('button', { class: 'btn line small', style: 'margin-top:6px', on: { click: async () => {
-          try { await navigator.clipboard.writeText(p.codigo); toast('Código copiado'); } catch (e) { toast('Copie o código: ' + p.codigo); }
-        } } }, 'Copiar código')) : null),
-    alertas.length ? h('ul', { class: 'list', style: 'margin-top:16px' }, alertas.map(a => h('li', { class: 'item' }, h('strong', null, a.t), h('div', { class: 'muted' }, a.d)))) : null);
-
-  const objetivos = bloco('Objetivos terapêuticos', editavel ? 'Arraste para atualizar o percentual' : 'Quanto já foi alcançado',
-    h('div', null,
-      objs.length ? h('ul', { class: 'list' }, objs.map((o, i) => {
-        const pct = h('span', { class: 'pct' }, o.pct + '%');
-        const range = h('input', { type: 'range', min: 0, max: 100, step: 5, value: o.pct, 'aria-label': 'Progresso de ' + o.nome, disabled: !editavel });
-        range.addEventListener('input', () => { pct.textContent = range.value + '%'; });
-        range.addEventListener('change', async () => { o.pct = +range.value; await gravarPaciente(id); });
-        return h('li', { class: 'item' }, h('div', { class: 'goal' }, h('strong', null, o.nome), pct, range,
-          editavel ? h('button', { class: 'btn danger small', style: 'justify-self:end', on: { click: async () => { p.objetivos.splice(i, 1); await gravarPaciente(id); } } }, 'Remover') : null));
-      })) : h('div', { class: 'muted' }, 'Nenhum objetivo definido ainda.'),
-      editavel ? addLinha('Ex.: Equilíbrio em apoio unipodal por 10 s', 'Adicionar objetivo', async (v) => { p.objetivos = [...objs, { nome: v, pct: 0 }]; await gravarPaciente(id); }) : null));
-
-  const condutas = bloco('Condutas', 'O que será feito para alcançar os objetivos',
-    h('div', null,
-      (p.condutas || []).length ? h('ul', { class: 'list' }, [...p.condutas].reverse().map((c, ri) => {
-        const i = p.condutas.length - 1 - ri;
-        return h('li', { class: 'item' }, h('div', { class: 'muted' }, c.data), h('div', { style: 'white-space:pre-wrap' }, c.texto),
-          editavel ? h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'btn danger small', on: { click: async () => { p.condutas.splice(i, 1); await gravarPaciente(id); } } }, 'Remover')) : null);
-      })) : h('div', { class: 'muted' }, 'Sem condutas registradas.'),
-      editavel ? addLinha('Ex.: 3x por semana, treino de marcha em escada com apoio', 'Adicionar conduta', async (v) => { p.condutas = [...(p.condutas || []), { texto: v, data: hoje() }]; await gravarPaciente(id); }, true) : null));
-
-  const rotina = bloco('Rotina de exercícios', 'Feitos em casa e na clínica',
-    h('div', null,
-      editavel ? h('div', { class: 'row', style: 'margin-bottom:12px' },
-        (() => { const sel = h('select', { 'aria-label': 'Escolher exercício' }, h('option', { value: '' }, 'Escolha um exercício da biblioteca'),
-          Object.keys(S.exercicios).map(eid => h('option', { value: eid }, S.exercicios[eid].titulo)));
-          return [sel, h('button', { class: 'btn', on: { click: async () => {
-            if (!sel.value) return toast('Escolha um exercício');
-            const e = S.exercicios[sel.value];
-            p.rotina = [...(p.rotina || []), { exId: sel.value, nome: e.titulo, categoria: e.categoria, passos: e.passos || [], video: e.video || '', freq: '1x ao dia' }];
-            await gravarPaciente(id);
-          } } }, 'Adicionar')]; })()) : null,
-      (p.rotina || []).length ? h('ul', { class: 'list' }, p.rotina.map((r, i) => {
-        return h('li', { class: 'item' }, h('div', { class: 'pac-top' }, h('strong', null, r.nome), h('span', { class: 'pill' }, r.freq || '')),
-          h('ol', { class: 'steps' }, (r.passos || []).map(s => h('li', null, s))),
-          r.video ? h('a', { href: r.video, target: '_blank', rel: 'noopener', style: 'font-size:14px' }, 'Ver vídeo demonstrativo') : null,
-          editavel ? h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn danger small', on: { click: async () => { p.rotina.splice(i, 1); await gravarPaciente(id); } } }, 'Remover')) : null);
-      })) : h('div', { class: 'muted' }, 'Nenhum exercício na rotina ainda.')));
-
-  const evolucao = bloco('Evolução', 'Registro de cada sessão',
-    h('div', null,
-      editavel ? sessaoForm(id, p) : null,
-      sessoes.length ? h('div', { class: 'hist' }, sessoes.map(s => h('div', { class: 'item' },
-        h('div', { class: 'row', style: 'justify-content:space-between' }, h('strong', null, fmtData(s.data) || s.dataTexto), h('span', { class: 'pill' }, (s.progresso || []).length + ' objetivos')),
-        s.nota ? h('div', { style: 'white-space:pre-wrap' }, s.nota) : null,
-        h('div', { class: 'chips' }, (s.progresso || []).map(g => h('span', { class: 'chip' }, g.nome + ': ' + g.pct + '%'))))))
-        : h('div', { class: 'empty' }, 'As sessões registradas aparecem aqui, em ordem de data.')));
-
-  const rotinaCompleta = [top, objetivos, condutas, rotina, evolucao];
-  return h('div', null, rotinaCompleta);
-}
-
-function addLinha(ph, rotulo, fn, area){
-  const input = area ? h('textarea', { 'aria-label': rotulo, placeholder: ph }) : h('input', { 'aria-label': rotulo, placeholder: ph });
-  const btn = h('button', { class: 'btn', on: { click: async () => {
-    const v = input.value.trim();
-    if (!v) return toast('Escreva antes de adicionar');
-    btn.disabled = true;
-    try { await fn(v); input.value = ''; } finally { btn.disabled = false; }
-  } } }, rotulo);
-  return h('div', { class: 'row', style: 'margin-top:14px;align-items:stretch' }, h('div', { class: 'field', style: 'flex:1 1 280px' }, input), btn);
-}
-
-function sessaoForm(id, p){
-  const nota = h('textarea', { 'aria-label': 'Anotação da sessão', placeholder: 'O que foi feito, como a criança reagiu, o que melhorou e o que falta.' });
-  const data = h('input', { type: 'date', 'aria-label': 'Data da sessão', value: new Date().toISOString().slice(0, 10) });
-  return h('div', { class: 'item', style: 'margin-bottom:14px' },
-    h('strong', null, 'Registrar sessão'),
-    h('p', { class: 'muted', style: 'margin:4px 0 10px' }, 'Os percentuais atuais dos objetivos são salvos junto com a anotação.'),
-    h('div', { class: 'row' }, h('div', { class: 'field', style: 'flex:0 1 200px' }, h('label', null, 'Data'), data)),
-    h('div', { class: 'field', style: 'margin-top:10px' }, nota),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn', on: { click: async () => {
-      if (!nota.value.trim() && !(p.objetivos || []).length) return toast('Escreva uma anotação');
-      const dt = data.value ? new Date(data.value + 'T12:00:00').toISOString() : new Date().toISOString();
-      try {
-        await S.db.collection('pacientes/' + id + '/sessoes').add({ data: dt, nota: nota.value.trim(), progresso: (p.objetivos || []).map(o => ({ nome: o.nome, pct: o.pct })) });
-        nota.value = ''; toast('Sessão registrada');
-      } catch (e) { toast(msgErro(e)); }
-    } } }, 'Salvar sessão')));
-}
-
-/* Rotina do paciente: checklist local (cada aparelho guarda o que foi feito). */
-function telaAcessoPaciente(){
-  let codeIn;
-  const erro = S.logadoErro ? h('div', { class: 'note' }, S.logadoErro) : null;
-  return h('section', { class: 'sec', style: 'max-width:520px;margin:0 auto' },
-    h('span', { class: 'eyebrow' }, 'Acesso do paciente'),
-    h('h2', { style: 'margin:6px 0 10px' }, 'Digite seu código'),
-    h('p', { class: 'muted', style: 'margin:0 0 14px' }, 'O código de 6 letras e números foi entregue pela fisioterapeuta.'),
-    h('p', { class: 'muted', style: 'margin:0 0 14px;font-size:13px' }, 'Em breve: entrada por e-mail, com um código de acesso enviado para a família.'),
-    erro,
-    h('div', { class: 'field' }, h('label', { for: 'cod' }, 'Código de acesso'),
-      codeIn = h('input', { id: 'cod', autocomplete: 'off', maxlength: 6, placeholder: 'Ex.: K7M2QP', style: 'text-transform:uppercase;letter-spacing:.14em;font-size:18px' })),
-    h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn', on: { click: () => {
-      const c = codeIn.value.trim().toUpperCase();
-      const pid = Object.keys(S.pacientes).find(k => S.pacientes[k].codigo === c);
-      if (!pid) { S.logadoErro = 'Código não encontrado. Confira com a fisioterapeuta.'; return render(); }
-      S.logadoErro = null; seguirSessoes(pid); ir({ logado: pid });
-    } } }, 'Entrar')));
-}
-
-function telaRotinaPaciente(pid){
-  const p = S.pacientes[pid];
-  if (!p) return h('div', { class: 'empty' }, 'Não encontramos seu cadastro. Confira o código com a fisioterapeuta.');
-  const chave = 'fk-rotina-' + pid;
-  let feitos = {};
-  try { feitos = JSON.parse(localStorage.getItem(chave) || '{}'); } catch (e) { feitos = {}; }
-  const salvar = () => { try { localStorage.setItem(chave, JSON.stringify(feitos)); } catch (e) {} };
-  const rotina = (p.rotina || []).map((r, i) => {
-    const key = (r.exId || 'x') + '-' + i;
-    const cb = h('input', { type: 'checkbox', checked: !!feitos[key] });
-    const linha = h('label', { class: 'check item' + (feitos[key] ? ' on' : '') }, cb,
-      h('span', null, h('strong', null, r.nome), h('div', { class: 'muted' }, r.freq || ''),
-        h('ol', { class: 'steps' }, (r.passos || []).map(s => h('li', null, s))),
-        r.video ? h('a', { href: r.video, target: '_blank', rel: 'noopener', style: 'font-size:14px' }, 'Ver vídeo demonstrativo') : null));
-    cb.addEventListener('change', () => { feitos[key] = cb.checked; linha.classList.toggle('on', cb.checked); salvar(); });
-    return linha;
-  });
-  const hoje_ = (p.rotina || []).length;
-  const feitosN = Object.values(feitos).filter(Boolean).length;
-  return h('div', null,
-    h('section', { class: 'sec' },
-      h('span', { class: 'eyebrow' }, 'Olá'),
-      h('h2', { style: 'margin:4px 0 6px' }, 'Acompanhamento de ' + p.nome),
-      h('p', { class: 'muted', style: 'margin:0' }, p.diagnostico || ''),
-      h('div', { class: 'bar', role: 'img', 'aria-label': 'Progresso ' + media(p.objetivos) + '%' }, h('i', { style: 'width:' + media(p.objetivos) + '%' })),
-      h('div', { class: 'muted' }, media(p.objetivos) + '% dos objetivos alcançados')),
-    h('section', { class: 'sec' },
-      h('header', null, h('h2', null, 'Minha rotina em casa'), h('span', { class: 'pill' }, hoje_ ? feitosN + ' de ' + hoje_ + ' feitos' : 'Sem rotina')),
-      hoje_ ? h('div', { class: 'list' }, rotina) : h('div', { class: 'muted' }, 'Sua fisioterapeuta ainda não montou a rotina.')),
-    h('section', { class: 'sec' }, h('header', null, h('h2', null, 'Meus objetivos')),
-      (p.objetivos || []).length ? h('ul', { class: 'list' }, p.objetivos.map(o => h('li', { class: 'item' },
-        h('div', { class: 'goal' }, h('strong', null, o.nome), h('span', { class: 'pct' }, o.pct + '%')),
-        h('div', { class: 'bar', role: 'img', 'aria-label': o.nome + ': ' + o.pct + '%' }, h('i', { style: 'width:' + o.pct + '%' }))))) :
-        h('div', { class: 'muted' }, 'Os objetivos aparecem aqui assim que forem definidos.')),
-    h('section', { class: 'sec' }, h('header', null, h('h2', null, 'O que estamos fazendo')),
-      (p.condutas || []).length ? h('ul', { class: 'list' }, [...p.condutas].reverse().map(c => h('li', { class: 'item' }, h('div', { class: 'muted' }, c.data), h('div', { style: 'white-space:pre-wrap' }, c.texto)))) :
-        h('div', { class: 'muted' }, 'Sem condutas registradas.')));
-}
-
-/* ---------- render ---------- */
-function render(){
-  renderNav();
-  const app = $('#app');
-  app.replaceChildren();
-  if (S.erro) app.append(h('div', { class: 'note', role: 'alert' }, S.erro));
-  if (!S.db && !S.erro){ app.append(h('div', { class: 'empty' }, 'Conectando ao banco de dados...')); return; }
-
-  if (S.mode === 'home'){ app.append(telaHome()); return; }
-
-  if (S.mode === 'fisio'){
-    if (!S.atual){
-      if (!S.ready){ app.append(h('div', { class: 'empty' }, 'Carregando pacientes...')); return; }
-      app.append(S.tab === 'exercicios' ? telaBiblioteca() : telaListaPacientes());
-    } else {
-      app.append(h('button', { class: 'btn line small', style: 'margin-bottom:14px', on: { click: voltar } }, '← Voltar para pacientes'));
-      app.append(telaPaciente(S.atual, true));
+function gravar(path, op) {
+  if (!S.db) return;
+  sombra[path] = op; fila[path] = op;
+  if (ocupado[path]) return;
+  ocupado[path] = true;
+  (async () => {
+    let falhou = false;
+    while (fila[path]) {
+      const o = fila[path]; delete fila[path];
+      for (let tentativa = 0; tentativa < 2; tentativa++) {
+        try {
+          if (o.del) await S.db.doc(path).delete(); else await S.db.doc(path).set(o.set);
+          break;
+        } catch (e) {
+          if (e && e.code === 'unavailable' && tentativa === 0) { await espera(600 + Math.random() * 700); continue; }
+          falhou = true; erroGravacao(e); break;
+        }
+      }
     }
-    return;
-  }
-
-  if (S.mode === 'paciente'){
-    if (!S.logado){ app.append(telaAcessoPaciente()); return; }
-    app.append(h('button', { class: 'btn line small', style: 'margin-bottom:14px', on: { click: () => { seguirSessoes(null); ir({ logado: null }); } } }, '← Trocar código'));
-    app.append(telaRotinaPaciente(S.logado));
-  }
+    ocupado[path] = false; delete sombra[path];
+    if (falhou) restaurar(path);
+  })();
+}
+function erroGravacao(e) {
+  const c = e && e.code;
+  const msg = c === 'invalid_argument' ? 'Não deu para salvar: esta conta só tem acesso de leitura.'
+    : c === 'quota_exceeded' ? 'O banco de dados está cheio. Apague registros antigos para continuar.'
+    : c === 'resource_exhausted' ? 'Muitas alterações seguidas. Espere um instante e tente de novo.'
+    : c === 'revoked' ? 'O seu acesso a este app mudou. Peça um novo link.'
+    : 'Não foi possível salvar agora. Confira a conexão e tente de novo.';
+  toast(msg, { tom: 'erro', icone: 'alert' });
+}
+async function restaurar(path) {
+  if (!S.db) return;
+  try {
+    const d = await S.db.doc(path).get();
+    const p = path.split('/');
+    if (p.length === 2 && p[0] === 'pacientes') { const m = { ...S.pacientes }; if (d.exists) m[p[1]] = norm(p[1], clone(d.data())); else delete m[p[1]]; S.pacientes = m; }
+    else if (p.length === 2 && p[0] === 'exercicios') { const m = { ...S.exercicios }; if (d.exists) m[p[1]] = normEx(p[1], clone(d.data())); else delete m[p[1]]; S.exercicios = m; }
+    else if (p.length === 4 && p[2] === 'registros') { const m = { ...(S.registros[p[1]] || {}) }; if (d.exists) m[p[3]] = clone(d.data()); else delete m[p[3]]; S.registros = { ...S.registros, [p[1]]: m }; }
+    else if (p.length === 4 && p[2] === 'sessoes') { let arr = (S.sessoes[p[1]] || []).filter(s => s.id !== p[3]); if (d.exists) arr = ordenarSessoes([...arr, { ...clone(d.data()), id: p[3] }]); S.sessoes = { ...S.sessoes, [p[1]]: arr }; }
+    emit();
+  } catch (e) { /* a próxima atualização do banco corrige */ }
 }
 
-/* Atualiza só o que depende da biblioteca, para não derrubar o formulário aberto. */
+/* ================= ações ================= */
+function salvarPaciente(p) {
+  if (!podeGravar()) return false;
+  p.atualizadoEm = new Date().toISOString();
+  S.pacientes = { ...S.pacientes, [p.id]: p }; emit();
+  gravar('pacientes/' + p.id, { set: semId(p) });
+  return true;
+}
+function mudar(pid, fn) {
+  const base = S.pacientes[pid]; if (!base) return;
+  const p = clone(base); fn(p); salvarPaciente(norm(pid, p));
+}
+async function excluirPaciente(pid) {
+  const p = S.pacientes[pid]; if (!p || !podeGravar()) return;
+  if (S.atual === pid) { S.atual = null; focar(null); }
+  const m = { ...S.pacientes }; delete m[pid]; S.pacientes = m;
+  sombra['pacientes/' + pid] = { del: true }; emit();
+  try {
+    for (const col of ['sessoes', 'registros']) {
+      const q = await S.db.collection(`pacientes/${pid}/${col}`).get();
+      for (const d of q.docs) await S.db.doc(`pacientes/${pid}/${col}/${d.id}`).delete();
+    }
+    gravar('pacientes/' + pid, { del: true });
+    toast(`Ficha de ${p.nome} excluída.`, { icone: 'check' });
+  } catch (e) { delete sombra['pacientes/' + pid]; erroGravacao(e); restaurar('pacientes/' + pid); }
+}
+function salvarExercicio(id, corpo) {
+  if (!podeGravar()) return;
+  S.exercicios = { ...S.exercicios, [id]: normEx(id, clone(corpo)) }; emit();
+  gravar('exercicios/' + id, { set: clone(corpo) });
+}
+function excluirExercicio(id) {
+  const e = S.exercicios[id]; if (!e || !podeGravar()) return;
+  const m = { ...S.exercicios }; delete m[id]; S.exercicios = m; emit();
+  gravar('exercicios/' + id, { del: true });
+  toast(`${e.titulo} saiu da biblioteca.`, { acao: 'Desfazer', fn: () => salvarExercicio(id, semId(e)) });
+}
+function salvarSessao(pid, sid, doc) {
+  if (!podeGravar()) return false;
+  const arr = (S.sessoes[pid] || []).filter(s => s.id !== sid);
+  S.sessoes = { ...S.sessoes, [pid]: ordenarSessoes([...arr, { ...clone(doc), id: sid }]) }; emit();
+  gravar(`pacientes/${pid}/sessoes/${sid}`, { set: clone(doc) });
+  return true;
+}
+function atualizarUltimaSessao(pid) {
+  const ult = (S.sessoes[pid] || [])[0];
+  mudar(pid, x => { x.ultimaSessao = ult ? { data: ult.data, media: media(ult.progresso), eva: ult.eva == null ? null : ult.eva } : null; });
+}
+function excluirSessao(pid, s) {
+  if (!podeGravar()) return;
+  S.sessoes = { ...S.sessoes, [pid]: (S.sessoes[pid] || []).filter(x => x.id !== s.id) }; emit();
+  gravar(`pacientes/${pid}/sessoes/${s.id}`, { del: true });
+  atualizarUltimaSessao(pid);
+  const copia = semId(s);
+  toast(`Sessão de ${fmtCurta(s.data)} excluída.`, { acao: 'Desfazer', fn: () => { if (salvarSessao(pid, s.id, copia)) atualizarUltimaSessao(pid); } });
+}
+function alternarFeito(pid, r, total) {
+  if (!podeGravar()) return;
+  const dia = diaKey();
+  const regs = S.registros[pid] || {};
+  const atual = clone(regs[dia]) || { dia, feitos: {} };
+  atual.dia = dia; atual.feitos = atual.feitos && typeof atual.feitos === 'object' ? atual.feitos : {};
+  if (atual.feitos[r]) delete atual.feitos[r]; else atual.feitos[r] = true;
+  atual.total = total; atual.atualizadoEm = new Date().toISOString();
+  S.registros = { ...S.registros, [pid]: { ...regs, [dia]: atual } }; emit();
+  gravar(`pacientes/${pid}/registros/${dia}`, { set: clone(atual) });
+}
+async function copiar(txt) {
+  try { await navigator.clipboard.writeText(txt); toast('Código copiado.', { icone: 'check' }); }
+  catch (e) { toast(`Código do paciente: ${txt}`); }
+}
+
+/* ================= navegação ================= */
+const HASH = { pro: 'profissional', pac: 'paciente', home: 'inicio' };
+function lerHash() { const h = location.hash.slice(1); return h === 'profissional' ? 'pro' : h === 'paciente' ? 'pac' : 'home'; }
+const topo = () => { try { window.scrollTo({ top: 0 }); } catch (e) { window.scrollTo(0, 0); } };
+function aplicarModo(m) {
+  S.mode = m; S.atual = null; S.sheet = null;
+  focar(m === 'pac' ? S.logado : null);
+  if (m === 'pac' && !S.logado) {
+    let c = null; try { c = localStorage.getItem('moova-codigo'); } catch (e) {}
+    if (c) { if (S.pacReady) tentarEntrar(c, true); else S.codigoPendente = { cod: c, manual: false }; }
+  }
+}
+function irModo(m) {
+  aplicarModo(m);
+  if (location.hash.slice(1) !== HASH[m]) { try { location.hash = HASH[m]; } catch (e) {} }
+  emit(); topo();
+}
+function abrirPaciente(id) { S.atual = id; S.sub = 'objetivos'; focar(id); emit(); topo(); }
+function voltarLista() { S.atual = null; focar(null); emit(); topo(); }
+function abrirSheet(s) { S.sheet = s; emit(); }
+function fecharSheet() { S.sheet = null; emit(); }
+function tentarEntrar(cod, silencioso) {
+  const p = Object.values(S.pacientes).find(x => x.codigo === cod);
+  S.codigoPendente = null;
+  if (!p) {
+    if (silencioso) { try { localStorage.removeItem('moova-codigo'); } catch (e) {} }
+    else S.erroCodigo = 'Código não encontrado. Confira com a sua fisioterapeuta.';
+    emit(); return false;
+  }
+  S.logado = p.id; S.erroCodigo = null;
+  try { localStorage.setItem('moova-codigo', cod); } catch (e) {}
+  if (S.mode === 'pac') focar(p.id);
+  emit(); topo(); return true;
+}
+function sair() {
+  S.logado = null; S.erroCodigo = null; focar(null);
+  try { localStorage.removeItem('moova-codigo'); } catch (e) {}
+  emit(); topo();
+}
+function temaAtual() {
+  const t = document.documentElement.getAttribute('data-theme');
+  if (t === 'dark' || t === 'light') return t;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function alternarTema() {
+  const n = temaAtual() === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  try { localStorage.setItem('moova-tema', n); } catch (e) {}
+  emit();
+}
+
+/* ================= derivados ================= */
+function motivos(p) {
+  const m = [];
+  const baixos = p.objetivos.filter(o => o.pct < 30).length;
+  if (baixos) m.push(baixos === 1 ? '1 objetivo abaixo de 30%' : `${baixos} objetivos abaixo de 30%`);
+  const ult = p.ultimaSessao && p.ultimaSessao.data;
+  const d = diasDesde(ult);
+  if (!ult) m.push('Sem sessão registrada'); else if (d > 14) m.push(`Sem sessão há ${d} dias`);
+  return m;
+}
+function dias(regs, total, n) {
+  const out = []; const hoje = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - i, 12);
+    const k = diaKey(d); const r = regs[k];
+    const feitos = r && r.feitos ? Object.values(r.feitos).filter(Boolean).length : 0;
+    const tot = r && Number.isFinite(r.total) ? r.total : total;
+    out.push({ k, d, feitos, tot, hoje: i === 0 });
+  }
+  return out;
+}
+function anterior(ult, o) {
+  if (!ult || !Array.isArray(ult.progresso)) return null;
+  const g = ult.progresso.find(x => (x.id && x.id === o.id) || x.nome === o.nome);
+  return g ? clamp(g.pct) : null;
+}
+function frase(m, temObj) {
+  if (!temObj) return 'Seu plano está sendo montado. Os objetivos aparecem aqui assim que forem definidos.';
+  if (m >= 100) return 'Todos os objetivos foram alcançados. Converse com a sua fisioterapeuta sobre os próximos passos.';
+  if (m >= 75) return 'Falta pouco para alcançar todos os objetivos. Siga firme na rotina.';
+  if (m >= 40) return 'Você já percorreu boa parte do caminho. Cada sessão soma.';
+  if (m > 0) return 'A base está sendo construída. A rotina em casa faz diferença.';
+  return 'O tratamento está começando. Cada sessão conta.';
+}
+
+/* ================= peças visuais ================= */
+function Ring({ v, s = 64, w = 7, on = false, rotulo = true }) {
+  const val = clamp(v); const r = (s - w) / 2; const c = 2 * Math.PI * r; const off = c * (1 - val / 100);
+  return html`<span class=${'ring' + (on ? ' on' : '')} style=${`width:${s}px;height:${s}px`} role="img" aria-label=${`Progresso ${val}%`}>
+    <svg width=${s} height=${s} viewBox=${`0 0 ${s} ${s}`} aria-hidden="true">
+      <circle class="ring-t" cx=${s / 2} cy=${s / 2} r=${r} stroke-width=${w} fill="none" />
+      <circle class="ring-f" cx=${s / 2} cy=${s / 2} r=${r} stroke-width=${w} fill="none" stroke-linecap="round" stroke-dasharray=${c.toFixed(2)} stroke-dashoffset=${off.toFixed(2)} transform=${`rotate(-90 ${s / 2} ${s / 2})`} style=${val === 0 ? 'stroke-opacity:0' : ''} />
+    </svg>
+    ${rotulo ? html`<b style=${`font-size:${Math.round(s * 0.27)}px`}>${val}<small>%</small></b>` : null}
+  </span>`;
+}
+function Vazio({ icone = 'list', titulo, texto, acao }) {
+  return html`<div class="vazio"><span class="vazio-ic"><${Icon} n=${icone} s=${22} /></span><strong>${titulo}</strong>${texto ? html`<p>${texto}</p>` : null}${acao ? html`<button class="btn cta sm" onClick=${acao.fn}>${acao.rotulo}</button>` : null}</div>`;
+}
+function Semana({ regs, total, n = 7 }) {
+  const lista = dias(regs || {}, total, n);
+  return html`<div>
+    <div class="week">${lista.map(x => {
+      const st = x.feitos === 0 ? 'none' : (x.tot > 0 && x.feitos >= x.tot ? 'full' : 'part');
+      const wd = x.d.toLocaleDateString('pt-BR', { weekday: 'narrow' }).toUpperCase();
+      const desc = `${fmtLonga(x.d)}: ${x.feitos ? `${x.feitos} de ${Math.max(x.tot, x.feitos)} exercícios feitos` : 'nenhum exercício registrado'}`;
+      return html`<div key=${x.k} class=${'wd ' + st + (x.hoje ? ' hoje' : '') + fl('dia:' + x.k)} title=${desc} aria-label=${desc}><span class="wd-l" aria-hidden="true">${x.hoje ? 'HOJE' : wd}</span><span class="wd-c" aria-hidden="true">${st === 'full' ? html`<${Icon} n="check" s=${15} w=${3} />` : x.d.getDate()}</span></div>`;
+    })}</div>
+    <div class="legend"><span><i class="lgd full"></i>Rotina completa</span><span><i class="lgd part"></i>Parcial</span><span><i class="lgd"></i>Sem registro</span></div>
+  </div>`;
+}
+function Grafico({ sess, atual, temObj }) {
+  const ref = useRef(null);
+  const [w, setW] = useState(600);
+  const [ativo, setAtivo] = useState(null);
+  const gid = useMemo(() => 'g' + rid(6), []);
+  useEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    const medir = () => { const cw = Math.round(el.clientWidth); if (cw > 0) setW(Math.max(260, cw)); };
+    medir();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(el); return () => ro.disconnect(); }
+    window.addEventListener('resize', medir); return () => window.removeEventListener('resize', medir);
+  }, []);
+  const pts = [...(sess || [])].sort((a, b) => ((toDate(a.data) || 0) - (toDate(b.data) || 0))).map(s => ({ rot: fmtCurta(s.data), longo: fmtLonga(s.data), v: media(s.progresso) }));
+  if (temObj) pts.push({ rot: 'Agora', longo: 'Agora', v: atual });
+  let corpo;
+  if (pts.length < 2) {
+    corpo = html`<${Vazio} icone="activity" titulo="A curva aparece depois da primeira sessão" texto="Registre uma sessão para acompanhar a evolução da média dos objetivos ao longo do tratamento." />`;
+  } else {
+    const H = 230, pl = 42, pr = 16, pt = 22, pb = 34;
+    const iw = w - pl - pr, ih = H - pt - pb;
+    const X = i => pl + (i * iw) / (pts.length - 1);
+    const Y = v => pt + (1 - v / 100) * ih;
+    const ult = pts.length - 1;
+    const linha = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(' ');
+    const area = `${linha} L${X(ult).toFixed(1)} ${Y(0)} L${X(0).toFixed(1)} ${Y(0)} Z`;
+    const cabem = Math.max(2, Math.floor(iw / 62));
+    const passo = Math.max(1, Math.ceil(pts.length / cabem));
+    const mostrar = i => i === 0 || i === ult || (i % passo === 0 && ult - i >= passo);
+    const a = ativo != null ? pts[ativo] : null;
+    corpo = html`
+      <svg viewBox=${`0 0 ${w} ${H}`} width=${w} height=${H} role="img" aria-label=${'Evolução da média dos objetivos: ' + pts.map(p => `${p.rot}, ${p.v}%`).join('; ')}>
+        <defs><linearGradient id=${gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--leaf);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--leaf);stop-opacity:0" /></linearGradient></defs>
+        ${[0, 50, 100].map(v => html`<line class="gl" x1=${pl} x2=${w - pr} y1=${Y(v)} y2=${Y(v)} /><text class="ax" x=${pl - 8} y=${Y(v) + 4} text-anchor="end">${v}%</text>`)}
+        <path d=${area} fill=${`url(#${gid})`} />
+        <path class="ln" d=${linha} />
+        ${a ? html`<line class="xh" x1=${X(ativo)} x2=${X(ativo)} y1=${pt} y2=${Y(0)} />` : null}
+        ${pts.map((p, i) => html`<circle class=${'pt' + (i === ult ? ' end' : '')} cx=${X(i)} cy=${Y(p.v)} r=${i === ult ? 6 : 4.5} />`)}
+        ${pts.map((p, i) => (mostrar(i) ? html`<text class="ax" x=${X(i)} y=${H - 10} text-anchor=${i === 0 ? 'start' : i === ult ? 'end' : 'middle'}>${p.rot}</text>` : null))}
+        <text class="vend" x=${X(ult) - 12} y=${Math.max(14, Y(pts[ult].v) - 12)} text-anchor="end">${pts[ult].v}%</text>
+        ${pts.map((p, i) => html`<circle class="hit" cx=${X(i)} cy=${Y(p.v)} r="18" tabindex="0" role="button" aria-label=${`${p.longo}: média ${p.v}%`} onMouseEnter=${() => setAtivo(i)} onMouseLeave=${() => setAtivo(null)} onFocus=${() => setAtivo(i)} onBlur=${() => setAtivo(null)} onClick=${() => setAtivo(ativo === i ? null : i)} />`)}
+      </svg>
+      ${a ? html`<div class="tip" style=${`left:${Math.min(Math.max(X(ativo), 80), w - 80)}px;top:${Y(a.v)}px`}><b>${a.v}%</b> de média · ${a.longo}</div>` : null}`;
+  }
+  return html`<div class="chart" ref=${ref}>${corpo}</div>`;
+}
+
+/* ================= moldura ================= */
+function Barra() {
+  const dark = temaAtual() === 'dark';
+  const st = { conectando: ['Conectando', ''], aovivo: ['Ao vivo', 'on'], offline: ['Sem conexão', 'off'], indisponivel: ['Offline', 'off'] }[S.status] || ['', ''];
+  return html`<header class="bar"><div class="in">
+    <button class="logo" onClick=${() => irModo('home')} aria-label="Moova Evolução, ir para o início"><${Mark} /><span>Moova <em>Evolução</em></span></button>
+    <div class="bar-r">
+      ${S.mode !== 'home' ? html`<span class=${'live ' + st[1]} title="Sincronização com o banco de dados" aria-label=${'Sincronização: ' + st[0]}><i></i><span class="live-t">${st[0]}</span></span>` : null}
+      ${S.mode !== 'home' ? html`<span class="role">${S.mode === 'pro' ? 'Profissional' : 'Paciente'}</span>` : null}
+      <button class="iconbtn" onClick=${alternarTema} aria-label=${dark ? 'Ativar modo diurno' : 'Ativar modo noturno'} title=${dark ? 'Modo diurno' : 'Modo noturno'}><${Icon} n=${dark ? 'sun' : 'moon'} s=${18} /></button>
+      ${S.mode !== 'home' ? html`<button class="iconbtn" onClick=${() => irModo('home')} aria-label="Trocar de perfil" title="Trocar de perfil"><${Icon} n="repeat" s=${18} /></button>` : null}
+    </div>
+  </div></header>`;
+}
+function Aviso() {
+  return html`<div class="aviso" role="status"><div class="in"><${Icon} n="alert" s=${18} /><span>${S.aviso}</span>${S.podeReconectar && S.db ? html`<button class="btn sm ghost" onClick=${assinarBase}>Reconectar</button>` : null}</div></div>`;
+}
+function Toasts() {
+  return html`<div class="toasts" role="status" aria-live="polite">${S.toasts.map(t => html`<div key=${t.id} class=${'toast ' + (t.tom || '')}>
+    ${t.icone ? html`<${Icon} n=${t.icone} s=${18} />` : null}<span>${t.msg}</span>
+    ${t.acao ? html`<button onClick=${() => { S.toasts = S.toasts.filter(x => x.id !== t.id); emit(); t.fn(); }}>${t.acao}</button>` : null}
+  </div>`)}</div>`;
+}
+function Sheet({ titulo, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const antes = document.activeElement;
+    const el = ref.current;
+    const alvo = el && el.querySelector('input:not([type=hidden]):not([type=range]):not([type=checkbox]),textarea');
+    if (alvo && window.matchMedia('(min-width: 720px)').matches) alvo.focus(); else if (el) el.focus();
+    const tecla = e => { if (e.key === 'Escape') fecharSheet(); };
+    document.addEventListener('keydown', tecla);
+    const ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = ov; if (antes && document.contains(antes) && antes.focus) antes.focus(); };
+  }, []);
+  return html`<div class="scrim" onClick=${e => { if (e.target === e.currentTarget) fecharSheet(); }}>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label=${titulo} ref=${ref} tabindex="-1">
+      <div class="grab" aria-hidden="true"></div>
+      <div class="sheet-h"><h2>${titulo}</h2><button class="iconbtn plain" aria-label="Fechar" onClick=${fecharSheet}><${Icon} n="x" s=${20} /></button></div>
+      ${children}
+    </div>
+  </div>`;
+}
+function SheetHost() {
+  const s = S.sheet; if (!s) return null;
+  const k = s.tipo + ':' + (s.pid || s.id || 'novo');
+  if (s.tipo === 'paciente') return html`<${Sheet} key=${k} titulo=${s.pid ? 'Editar dados do paciente' : 'Novo paciente'}><${FormPaciente} pid=${s.pid} /><//>`;
+  if (s.tipo === 'excluir') return html`<${Sheet} key=${k} titulo="Excluir ficha"><${ConfirmarExclusao} pid=${s.pid} /><//>`;
+  if (s.tipo === 'escolher') return html`<${Sheet} key=${k} titulo="Adicionar à rotina"><${Escolher} pid=${s.pid} /><//>`;
+  if (s.tipo === 'exercicio') return html`<${Sheet} key=${k} titulo=${s.id ? 'Editar exercício' : 'Novo exercício'}><${FormExercicio} id=${s.id} /><//>`;
+  if (s.tipo === 'ver') { const e = S.exercicios[s.id]; return html`<${Sheet} key=${k} titulo=${e ? e.titulo : 'Exercício'}><${VerExercicio} id=${s.id} /><//>`; }
+  return null;
+}
+
+/* ================= início ================= */
+function Home() {
+  const etapas = [['Avaliação', 'done'], ['Objetivos', 'done'], ['Condutas', 'done'], ['Sessões', 'now'], ['Alta', '']];
+  return html`<main>
+    <section class="home-hero"><div class="in">
+      <div class="home-grid">
+        <div>
+          <p class="kicker">Fisioterapia e reabilitação</p>
+          <h1>Cada sessão, <em>um passo</em> à frente.</h1>
+          <p class="lead">O plano de tratamento continua em casa. A fisioterapeuta registra, o paciente acompanha e os dois veem a evolução ao vivo.</p>
+        </div>
+        <div class="roles">
+          <button class="role-card" onClick=${() => irModo('pro')}>
+            <span class="role-ic"><${Icon} n="clipboard" s=${24} /></span>
+            <span class="role-tx"><strong>Sou fisioterapeuta</strong><span>Pacientes, objetivos, condutas e sessões</span></span>
+            <${Icon} n="chevR" />
+          </button>
+          <button class="role-card" onClick=${() => irModo('pac')}>
+            <span class="role-ic alt"><${Icon} n="heart" s=${24} /></span>
+            <span class="role-tx"><strong>Sou paciente ou responsável</strong><span>Rotina em casa e progresso do tratamento</span></span>
+            <${Icon} n="chevR" />
+          </button>
+        </div>
+      </div>
+      <ol class="journey" aria-label="Etapas do tratamento">${etapas.map(([t, c]) => html`<li class=${'jstep ' + c}><i class="jdot"></i><span>${t}</span></li>`)}</ol>
+    </div></section>
+    <section class="in feats" aria-label="O que o Moova faz">
+      <article class="feat">
+        <div><h3>Objetivos em porcentagem</h3><p>A fisio define as metas e atualiza o progresso a cada sessão.</p></div>
+        <div class="demo"><div class="pgoal-h"><span>Equilíbrio estático</span><b>75%</b></div><div class="track"><i style="width:75%"></i></div></div>
+      </article>
+      <article class="feat">
+        <div><h3>Rotina com passo a passo</h3><p>Os exercícios de casa ficam no celular, com instruções e vídeo.</p></div>
+        <div class="demo">
+          <div class="demo-task done"><span class="tick"><${Icon} n="check" s=${14} w=${3} /></span><span>Ponte de glúteo</span></div>
+          <div class="demo-task"><span class="tick"></span><span>Marcha em linha reta</span></div>
+        </div>
+      </article>
+      <article class="feat">
+        <div><h3>Tudo ao vivo</h3><p>Salvou na clínica, apareceu no celular da família. E a fisio vê quando o paciente faz a rotina.</p></div>
+        <div class="demo"><span class="live light"><i></i>Ao vivo</span></div>
+      </article>
+    </section>
+    <p class="in foot">Protótipo. Na próxima versão, a entrada será por e-mail, com um código de acesso enviado para a família.</p>
+  </main>`;
+}
+
+/* ================= profissional ================= */
+function ProHero({ sub, titulo, children }) {
+  const abas = [['pacientes', 'Pacientes', 'users'], ['biblioteca', 'Biblioteca', 'book']];
+  return html`<section class="hero"><div class="in">
+    <nav class="tabs" aria-label="Seções">${abas.map(([k, l, i]) => html`<button class=${S.tab === k ? 'on' : ''} aria-current=${S.tab === k ? 'page' : null} onClick=${() => { S.tab = k; emit(); }}><${Icon} n=${i} s=${16} />${l}</button>`)}</nav>
+    <p class="hello">${sub}</p>
+    <h1>${titulo}</h1>
+    ${children}
+  </div></section>`;
+}
+function Pro() {
+  if (S.atual && S.pacientes[S.atual]) return html`<${Ficha} pid=${S.atual} />`;
+  return S.tab === 'biblioteca' ? html`<${Biblioteca} />` : html`<${Lista} />`;
+}
+function Lista() {
+  const [q, setQ] = useState('');
+  const todos = Object.values(S.pacientes).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const termo = q.trim().toLowerCase();
+  const vis = termo ? todos.filter(p => `${p.nome} ${p.diagnostico}`.toLowerCase().includes(termo)) : todos;
+  const comObj = todos.filter(p => p.objetivos.length);
+  const k = {
+    total: todos.length,
+    media: comObj.length ? Math.round(comObj.reduce((s, p) => s + media(p.objetivos), 0) / comObj.length) : 0,
+    atencao: todos.filter(p => motivos(p).length).length,
+    semana: todos.filter(p => diasDesde(p.ultimaSessao && p.ultimaSessao.data) <= 6).length
+  };
+  let corpo;
+  if (S.status === 'indisponivel') corpo = html`<${Vazio} icone="alert" titulo="Sem conexão com o banco de dados" texto="Abra o app pelo link do Claude para ver e salvar os pacientes." />`;
+  else if (!S.pacReady) corpo = html`<div class="grid">${[1, 2, 3].map(i => html`<div key=${i} class="skel"></div>`)}</div>`;
+  else if (!todos.length) corpo = html`<${Vazio} icone="users" titulo="Nenhum paciente ainda" texto="Cadastre o primeiro paciente. O app gera um código para ele acompanhar o plano pelo celular." acao=${{ rotulo: 'Cadastrar paciente', fn: () => abrirSheet({ tipo: 'paciente' }) }} />`;
+  else if (!vis.length) corpo = html`<p class="muted">Nenhum paciente encontrado para “${q.trim()}”.</p>`;
+  else corpo = html`<div class="grid">${vis.map(p => html`<${CardPaciente} key=${p.id} p=${p} />`)}</div>`;
+  return html`<main>
+    <${ProHero} sub=${saudacao()} titulo="Seus pacientes">
+      <div class="kpis">
+        <div class="kpi"><b>${k.total}</b><span>Pacientes ativos</span></div>
+        <div class="kpi"><b>${k.media}<small>%</small></b><span>Progresso médio dos objetivos</span></div>
+        <div class=${'kpi' + (k.atencao ? ' warn' : '')}><b>${k.atencao}</b><span>Pedem atenção</span></div>
+        <div class="kpi"><b>${k.semana}</b><span>Atendidos nos últimos 7 dias</span></div>
+      </div>
+    <//>
+    <div class="in content">
+      <div class="toolbar">
+        <label class="search"><span class="sr">Buscar paciente</span><${Icon} n="search" s=${18} /><input class="inp" type="search" placeholder="Buscar por nome ou diagnóstico" value=${q} onInput=${e => setQ(e.currentTarget.value)} /></label>
+        <button class="btn cta" onClick=${() => abrirSheet({ tipo: 'paciente' })}><${Icon} n="plus" s=${18} />Novo paciente</button>
+      </div>
+      ${corpo}
+    </div>
+  </main>`;
+}
+function CardPaciente({ p }) {
+  const m = media(p.objetivos);
+  const mot = motivos(p);
+  const ult = p.ultimaSessao && p.ultimaSessao.data;
+  const meta = [idadeTxt(p.idade), p.diagnostico].filter(Boolean).join(' · ');
+  let chip;
+  if (mot.length) chip = html`<span class="chip warn"><${Icon} n="alert" s=${13} />${mot[0]}</span>`;
+  else if (p.objetivos.length) chip = html`<span class="chip ok"><${Icon} n="trend" s=${13} />Em evolução</span>`;
+  else chip = html`<span class="chip">Plano em montagem</span>`;
+  return html`<button class="pcard" onClick=${() => abrirPaciente(p.id)}>
+    <span class=${'av ' + tint(p.nome)} aria-hidden="true">${iniciais(p.nome)}</span>
+    <span class="pc-tx">
+      <strong>${p.nome}</strong>
+      ${meta ? html`<span class="pc-meta">${meta}</span>` : null}
+      <span class="pc-foot">${chip}<span class="pc-date">${ult ? `Última sessão ${fmtCurta(ult)}` : 'Sem sessões'}</span>${p.exemplo ? html`<span class="tag" style="margin-left:0">Exemplo</span>` : null}</span>
+    </span>
+    <${Ring} v=${m} s=${58} w=${6} />
+  </button>`;
+}
+function Ficha({ pid }) {
+  const p = S.pacientes[pid];
+  const sess = S.sessoes[pid];
+  const regs = S.registros[pid] || {};
+  const m = media(p.objetivos);
+  const ult = sess && sess[0];
+  const delta = ult && p.objetivos.length ? m - media(ult.progresso) : null;
+  const semana = dias(regs, p.rotina.length, 7);
+  const diasCasa = semana.filter(d => d.feitos > 0).length;
+  const evaUlt = ult ? ult.eva : (p.ultimaSessao ? p.ultimaSessao.eva : null);
+  const dataUlt = ult ? ult.data : (p.ultimaSessao && p.ultimaSessao.data);
+  const meta = [idadeTxt(p.idade), p.diagnostico, p.responsavel && `Responsável: ${p.responsavel}`].filter(Boolean).join(' · ');
+  const abas = [['objetivos', 'Objetivos', p.objetivos.length], ['condutas', 'Condutas', p.condutas.length], ['rotina', 'Rotina', p.rotina.length], ['evolucao', 'Evolução', sess ? sess.length : null]];
+  let resumo;
+  if (!p.objetivos.length) resumo = 'Defina os objetivos para acompanhar a evolução.';
+  else if (!sess) resumo = 'Carregando sessões…';
+  else if (delta == null) resumo = 'Registre a primeira sessão para comparar.';
+  else resumo = html`<b>${delta > 0 ? '+' : ''}${delta} pts</b> desde a última sessão`;
+  let aba;
+  if (S.sub === 'condutas') aba = html`<${TabCondutas} p=${p} />`;
+  else if (S.sub === 'rotina') aba = html`<${TabRotina} p=${p} regs=${regs} />`;
+  else if (S.sub === 'evolucao') aba = html`<${TabEvolucao} p=${p} sess=${sess} />`;
+  else aba = html`<${TabObjetivos} p=${p} ult=${ult} />`;
+  return html`<main>
+    <section class="hero tight"><div class="in mid">
+      <div class="ficha-nav">
+        <button class="back" onClick=${voltarLista}><${Icon} n="chevL" s=${18} />Pacientes</button>
+        <div class="ficha-acts">
+          <button class="iconbtn" aria-label="Editar dados do paciente" title="Editar dados" onClick=${() => abrirSheet({ tipo: 'paciente', pid })}><${Icon} n="edit" s=${18} /></button>
+          <button class="iconbtn" aria-label="Excluir ficha do paciente" title="Excluir ficha" onClick=${() => abrirSheet({ tipo: 'excluir', pid })}><${Icon} n="trash" s=${18} /></button>
+        </div>
+      </div>
+      <div class="ficha-top">
+        <span class=${'av lg ' + tint(p.nome)} aria-hidden="true">${iniciais(p.nome)}</span>
+        <div class="ficha-id"><h1>${p.nome}${p.exemplo ? html`<span class="tag">Exemplo</span>` : null}</h1>${meta ? html`<p>${meta}</p>` : null}</div>
+      </div>
+      <div class="stats">
+        <div class="stat main"><${Ring} v=${m} s=${78} w=${8} on=${true} /><div><span class="stat-l">Progresso geral</span><span class="stat-v">${resumo}</span></div></div>
+        <div class="stat"><span class="stat-l">Rotina em casa</span><span class="stat-n">${diasCasa}<small>de 7 dias</small></span></div>
+        <div class="stat"><span class="stat-l">Última sessão</span><span class="stat-n txt">${dataUlt ? fmtCurta(dataUlt) : 'Nenhuma'}</span></div>
+        <div class="stat"><span class="stat-l">Dor relatada (EVA)</span>${evaUlt == null ? html`<span class="stat-n txt">Não medida</span>` : html`<span class="stat-n">${evaUlt}<small>de 10</small></span>`}</div>
+        <div class="stat"><span class="stat-l">Código do paciente</span><button class="codebtn" onClick=${() => copiar(p.codigo)} aria-label=${`Copiar código ${p.codigo}`}>${p.codigo}<${Icon} n="copy" s=${15} /></button></div>
+      </div>
+      <nav class="tabs subtabs" role="tablist" aria-label="Partes da ficha">${abas.map(([k, l, n]) => html`<button role="tab" aria-selected=${S.sub === k ? 'true' : 'false'} class=${S.sub === k ? 'on' : ''} onClick=${() => { S.sub = k; emit(); }}>${l}${n != null ? html`<small>${n}</small>` : null}</button>`)}</nav>
+    </div></section>
+    <div class="in mid content stack">${aba}</div>
+  </main>`;
+}
+function TabObjetivos({ p, ult }) {
+  return html`<section class="panel">
+    <div class="panel-h"><div><h2>Objetivos terapêuticos</h2><span class="hint">Arraste e solte para atualizar. O paciente vê na hora.</span></div></div>
+    ${p.objetivos.length ? html`<ul class="goals">${p.objetivos.map((o, i) => html`<${Meta} key=${o.id} p=${p} o=${o} i=${i} ant=${anterior(ult, o)} />`)}</ul>`
+      : html`<${Vazio} icone="target" titulo="Nenhum objetivo ainda" texto="Defina o que o paciente precisa alcançar. Ex.: subir escadas sem apoio." />`}
+    <${AddLinha} ph="Novo objetivo, ex.: equilíbrio em apoio unipodal por 10 s" rotulo="Adicionar objetivo" onAdd=${nome => mudar(p.id, x => { x.objetivos.push({ id: 'o' + rid(6), nome, pct: 0 }); })} />
+  </section>`;
+}
+function Meta({ p, o, i, ant }) {
+  const [v, setV] = useState(o.pct);
+  const arrastando = useRef(false);
+  useEffect(() => { if (!arrastando.current) setV(o.pct); }, [o.pct]);
+  const salvar = () => {
+    if (!arrastando.current) return;
+    arrastando.current = false;
+    const nv = clamp(v);
+    if (nv !== o.pct) mudar(p.id, x => { const g = x.objetivos.find(y => y.id === o.id); if (g) g.pct = nv; });
+  };
+  const remover = () => {
+    const copia = clone(o);
+    mudar(p.id, x => { x.objetivos = x.objetivos.filter(y => y.id !== o.id); });
+    toast('Objetivo removido.', { acao: 'Desfazer', fn: () => mudar(p.id, x => { x.objetivos.splice(Math.min(i, x.objetivos.length), 0, copia); }) });
+  };
+  const d = ant == null ? null : v - ant;
+  return html`<li class=${'goal' + fl('obj:' + o.id)}>
+    <div class="goal-h"><strong>${o.nome}</strong><span class="goal-v">${v}<small>%</small></span></div>
+    <div class="rangewrap">
+      <input type="range" class="range" min="0" max="100" step="5" value=${v} style=${`--v:${v}%`} aria-label=${`Progresso de ${o.nome}`} aria-valuetext=${`${v}%`}
+        onInput=${e => { arrastando.current = true; setV(clamp(e.currentTarget.value)); }} onChange=${salvar} onPointerUp=${salvar} onKeyUp=${salvar} onBlur=${salvar} />
+      ${ant != null ? html`<span class="mk" style=${`--m:${ant / 100}`} title=${`Última sessão: ${ant}%`}></span>` : null}
+    </div>
+    <div class="goal-f">
+      ${d == null ? html`<span>Sem sessão anterior para comparar</span>` : html`<span class=${'delta' + (d > 0 ? ' up' : d < 0 ? ' down' : '')}>${d > 0 ? '+' : ''}${d} pts</span><span>em relação à última sessão (${ant}%)</span>`}
+      ${v >= 100 ? html`<span class="chip ok"><${Icon} n="check" s=${13} />Alcançado</span>` : null}
+      <button class="linkbtn danger" onClick=${remover}>Remover</button>
+    </div>
+  </li>`;
+}
+function AddLinha({ ph, rotulo, onAdd, area }) {
+  const [t, setT] = useState('');
+  const enviar = e => { e.preventDefault(); const v = t.trim(); if (!v) { toast('Escreva antes de adicionar.'); return; } onAdd(v); setT(''); };
+  return html`<form class="addline" onSubmit=${enviar}>
+    ${area ? html`<textarea class="inp" rows="3" placeholder=${ph} aria-label=${rotulo} value=${t} maxlength="1000" onInput=${e => setT(e.currentTarget.value)}></textarea>`
+      : html`<input class="inp" placeholder=${ph} aria-label=${rotulo} value=${t} maxlength="120" onInput=${e => setT(e.currentTarget.value)} />`}
+    <button class="btn cta" type="submit"><${Icon} n="plus" s=${18} />${rotulo}</button>
+  </form>`;
+}
+function TabCondutas({ p }) {
+  const lista = [...p.condutas].reverse();
+  const remover = c => {
+    const idx = p.condutas.findIndex(x => x.id === c.id); const copia = clone(c);
+    mudar(p.id, x => { x.condutas = x.condutas.filter(y => y.id !== c.id); });
+    toast('Conduta removida.', { acao: 'Desfazer', fn: () => mudar(p.id, x => { x.condutas.splice(Math.min(idx, x.condutas.length), 0, copia); }) });
+  };
+  return html`<section class="panel">
+    <div class="panel-h"><div><h2>Condutas</h2><span class="hint">O que será feito para alcançar os objetivos</span></div></div>
+    ${lista.length ? html`<ul class="conds">${lista.map(c => html`<li key=${c.id} class=${'cond' + fl('cond:' + c.id)}><div class="cond-h"><${Icon} n="calendar" s=${14} />${fmtLonga(c.data) || 'Sem data'}<button class="linkbtn danger" onClick=${() => remover(c)}>Remover</button></div><p>${c.texto}</p></li>`)}</ul>`
+      : html`<${Vazio} icone="clipboard" titulo="Nenhuma conduta registrada" texto="Descreva as técnicas e a frequência. Ex.: treino de marcha em escada, 3x por semana." />`}
+    <${AddLinha} area=${true} ph="Nova conduta, ex.: fortalecimento de quadríceps em cadeia fechada, 3 séries de 10" rotulo="Adicionar conduta" onAdd=${t => mudar(p.id, x => { x.condutas.push({ id: 'c' + rid(6), texto: t, data: new Date().toISOString() }); })} />
+  </section>`;
+}
+function TabRotina({ p, regs }) {
+  const hoje = (regs[diaKey()] && regs[diaKey()].feitos) || {};
+  const remover = (r, i) => {
+    const copia = clone(r);
+    mudar(p.id, x => { x.rotina = x.rotina.filter(y => y.rid !== r.rid); });
+    toast(`${r.nome} saiu da rotina.`, { acao: 'Desfazer', fn: () => mudar(p.id, x => { x.rotina.splice(Math.min(i, x.rotina.length), 0, copia); }) });
+  };
+  return html`
+    <section class="panel">
+      <div class="panel-h"><div><h2>Rotina de exercícios</h2><span class="hint">Aparece no celular do paciente, com o passo a passo</span></div><button class="btn sm cta" onClick=${() => abrirSheet({ tipo: 'escolher', pid: p.id })}><${Icon} n="plus" s=${16} />Adicionar</button></div>
+      ${p.rotina.length ? html`<ul class="rot">${p.rotina.map((r, i) => {
+        const opcoes = FREQS.includes(r.freq) ? FREQS : [r.freq, ...FREQS];
+        return html`<li key=${r.rid} class=${'rot-i' + fl('rot:' + r.rid)}>
+          <div class="rot-tx"><span class=${'cat ' + tint(r.categoria)}>${r.categoria}</span><strong>${r.nome}</strong><span class="muted">${plural(r.passos.length, 'passo', 'passos')}${r.video ? ' · com vídeo' : ''}</span></div>
+          <select class="inp sel" value=${r.freq} aria-label=${`Frequência de ${r.nome}`} onChange=${e => { const f = e.currentTarget.value; mudar(p.id, x => { const it = x.rotina.find(y => y.rid === r.rid); if (it) it.freq = f; }); }}>${opcoes.map(f => html`<option value=${f}>${f}</option>`)}</select>
+          <span class=${'today' + (hoje[r.rid] ? ' ok' : '')}>${hoje[r.rid] ? html`<${Icon} n="check" s=${14} w=${3} />Feito hoje` : 'Pendente hoje'}</span>
+          <button class="iconbtn plain sm" aria-label=${`Tirar ${r.nome} da rotina`} title="Tirar da rotina" onClick=${() => remover(r, i)}><${Icon} n="x" s=${16} /></button>
+        </li>`;
+      })}</ul>` : html`<${Vazio} icone="list" titulo="Rotina vazia" texto="Escolha exercícios da biblioteca. O paciente vê a lista no celular e marca o que fez." acao=${{ rotulo: 'Escolher exercícios', fn: () => abrirSheet({ tipo: 'escolher', pid: p.id }) }} />`}
+    </section>
+    <section class="panel">
+      <div class="panel-h"><div><h2>Adesão em casa</h2><span class="hint">Últimos 14 dias, conforme o paciente marca no celular</span></div></div>
+      <${Semana} regs=${regs} total=${p.rotina.length} n=${14} />
+    </section>`;
+}
+function TabEvolucao({ p, sess }) {
+  return html`
+    <section class="panel">
+      <div class="panel-h"><div><h2>Curva de evolução</h2><span class="hint">Média dos objetivos em cada sessão</span></div></div>
+      ${sess ? html`<${Grafico} sess=${sess} atual=${media(p.objetivos)} temObj=${p.objetivos.length > 0} />` : html`<div class="skel"></div>`}
+    </section>
+    <${NovaSessao} p=${p} />
+    <section class="panel">
+      <div class="panel-h"><div><h2>Sessões</h2><span class="hint">${sess ? plural(sess.length, 'sessão registrada', 'sessões registradas') : 'Carregando…'}</span></div></div>
+      ${!sess ? html`<div class="skel"></div>` : sess.length ? html`<ol class="timeline">${sess.map(s => html`<${SessaoItem} key=${s.id} s=${s} pid=${p.id} />`)}</ol>`
+        : html`<${Vazio} icone="calendar" titulo="Nenhuma sessão registrada" texto="Use o formulário acima depois de cada atendimento." />`}
+    </section>`;
+}
+function NovaSessao({ p }) {
+  const [dia, setDia] = useState(diaKey());
+  const [nota, setNota] = useState('');
+  const [comEva, setComEva] = useState(false);
+  const [eva, setEva] = useState(0);
+  const [erro, setErro] = useState('');
+  const salvar = e => {
+    e.preventDefault();
+    const d = toDate(dia);
+    if (!d) { setErro('Escolha a data da sessão.'); return; }
+    if (diaKey(d) > diaKey()) { setErro('A data da sessão não pode estar no futuro.'); return; }
+    if (!nota.trim() && !p.objetivos.length) { setErro('Escreva como foi a sessão.'); return; }
+    const sid = 's' + Date.now().toString(36) + rid(4);
+    const progresso = p.objetivos.map(o => ({ id: o.id, nome: o.nome, pct: o.pct }));
+    const doc = { data: d.toISOString(), nota: nota.trim(), progresso, eva: comEva ? clamp(eva, 0, 10) : null, criadoEm: new Date().toISOString() };
+    if (!salvarSessao(p.id, sid, doc)) return;
+    atualizarUltimaSessao(p.id);
+    setNota(''); setComEva(false); setEva(0); setDia(diaKey()); setErro('');
+    toast('Sessão registrada. A curva já foi atualizada.', { icone: 'check' });
+  };
+  return html`<form class="panel form" onSubmit=${salvar} novalidate>
+    <div class="panel-h" style="margin-bottom:0"><div><h2>Registrar sessão</h2><span class="hint">Os percentuais atuais dos objetivos ficam guardados junto com a anotação</span></div></div>
+    <div class="row2">
+      <label><span class="lbl">Data</span><input class="inp" type="date" value=${dia} max=${diaKey()} onInput=${e => setDia(e.currentTarget.value)} /></label>
+    </div>
+    <label class="switch"><input type="checkbox" checked=${comEva} onChange=${e => setComEva(e.currentTarget.checked)} />Registrar dor (escala EVA)</label>
+    ${comEva ? html`<div class="eva">
+      <div class="eva-top"><span class="lbl" style="margin:0">Dor relatada</span><span class="eva-v">${eva}<small class="hint"> de 10</small></span></div>
+      <input type="range" class="range pain" min="0" max="10" step="1" value=${eva} aria-label="Dor relatada, de 0 a 10" onInput=${e => setEva(clamp(e.currentTarget.value, 0, 10))} />
+      <div class="eva-scale"><span>0 · sem dor</span><span>10 · pior dor</span></div>
+    </div>` : null}
+    <label><span class="lbl">Anotação <small>(o paciente não vê)</small></span><textarea class="inp" rows="4" maxlength="2000" placeholder="O que foi feito, como o paciente respondeu, o que melhorou e o que falta." value=${nota} onInput=${e => setNota(e.currentTarget.value)}></textarea></label>
+    ${erro ? html`<p class="err" role="alert">${erro}</p>` : null}
+    <div class="form-acts"><button class="btn cta" type="submit"><${Icon} n="check" s=${18} />Salvar sessão</button></div>
+  </form>`;
+}
+function SessaoItem({ s, pid }) {
+  const d = toDate(s.data) || new Date();
+  const prog = Array.isArray(s.progresso) ? s.progresso : [];
+  const tomEva = s.eva == null ? '' : s.eva >= 7 ? ' bad' : s.eva >= 4 ? ' warn' : ' ok';
+  return html`<li class="tl">
+    <div class="tl-d" aria-hidden="true"><span class="tl-day">${d.getDate()}</span><span class="tl-mon">${mesCurto(d)}</span></div>
+    <div class="tl-b">
+      <span class="sr">${fmtLonga(d)}</span>
+      <div class="tl-h">
+        ${prog.length ? html`<span class="chip">Média ${media(prog)}%</span>` : null}
+        ${s.eva != null ? html`<span class=${'chip' + tomEva}>Dor ${s.eva} de 10</span>` : null}
+        <button class="linkbtn danger" onClick=${() => excluirSessao(pid, s)}>Excluir</button>
+      </div>
+      ${s.nota ? html`<p class="tl-n">${s.nota}</p>` : null}
+      ${prog.length ? html`<div class="tl-g">${prog.map((g, i) => html`<span key=${i} class="mini"><span>${g.nome}</span><b>${clamp(g.pct)}%</b></span>`)}</div>` : null}
+    </div>
+  </li>`;
+}
+function FormPaciente({ pid }) {
+  const p = pid ? S.pacientes[pid] : null;
+  const [f, setF] = useState({ nome: p ? p.nome : '', idade: p ? p.idade : '', diagnostico: p ? p.diagnostico : '', responsavel: p ? p.responsavel : '' });
+  const [erro, setErro] = useState('');
+  const campo = k => e => { const v = e.currentTarget.value; setF(x => ({ ...x, [k]: v })); };
+  const salvar = e => {
+    e.preventDefault();
+    const nome = f.nome.trim();
+    if (nome.length < 2) { setErro('Informe o nome do paciente.'); return; }
+    const idade = String(f.idade).trim();
+    if (idade && (!/^\d{1,3}$/.test(idade) || +idade > 120)) { setErro('Idade inválida. Use só números, até 120.'); return; }
+    if (p) {
+      mudar(pid, x => { x.nome = nome; x.idade = idade; x.diagnostico = f.diagnostico.trim(); x.responsavel = f.responsavel.trim(); });
+      fecharSheet(); toast('Dados atualizados.', { icone: 'check' });
+    } else {
+      if (!podeGravar()) return;
+      const id = 'p' + rid(10);
+      const novo = norm(id, { nome, idade, diagnostico: f.diagnostico.trim(), responsavel: f.responsavel.trim(), codigo: novoCodigo(), criadoEm: new Date().toISOString(), objetivos: [], condutas: [], rotina: [], ultimaSessao: null });
+      salvarPaciente(novo); fecharSheet(); abrirPaciente(id);
+      toast(`Ficha criada. Código de acesso: ${novo.codigo}`, { icone: 'check' });
+    }
+  };
+  return html`<form class="form" onSubmit=${salvar} novalidate>
+    <label><span class="lbl">Nome do paciente</span><input class="inp" value=${f.nome} onInput=${campo('nome')} maxlength="80" autocomplete="off" placeholder="Ex.: Ana Paula Souza" /></label>
+    <div class="row2">
+      <label><span class="lbl">Idade</span><input class="inp" value=${f.idade} onInput=${campo('idade')} inputmode="numeric" maxlength="3" placeholder="anos" /></label>
+      <label><span class="lbl">Responsável <small>(se for criança)</small></span><input class="inp" value=${f.responsavel} onInput=${campo('responsavel')} maxlength="60" placeholder="Ex.: Juliana (mãe)" /></label>
+    </div>
+    <label><span class="lbl">Diagnóstico ou motivo</span><input class="inp" value=${f.diagnostico} onInput=${campo('diagnostico')} maxlength="100" placeholder="Ex.: pós-operatório de joelho" /></label>
+    ${erro ? html`<p class="err" role="alert">${erro}</p>` : null}
+    <div class="form-acts"><button type="button" class="btn ghost" onClick=${fecharSheet}>Cancelar</button><button class="btn cta" type="submit">${p ? 'Salvar alterações' : 'Criar ficha'}</button></div>
+  </form>`;
+}
+function ConfirmarExclusao({ pid }) {
+  const p = S.pacientes[pid];
+  if (!p) return html`<p class="muted">Esta ficha já foi excluída.</p>`;
+  return html`<div class="form">
+    <p>Isso apaga a ficha de <b>${p.nome}</b>: objetivos, condutas, rotina, sessões e registros de casa. Não dá para desfazer.</p>
+    <div class="form-acts"><button class="btn ghost" onClick=${fecharSheet}>Cancelar</button><button class="btn danger" onClick=${() => { fecharSheet(); excluirPaciente(pid); }}><${Icon} n="trash" s=${16} />Excluir ficha</button></div>
+  </div>`;
+}
+function listaExercicios() { return Object.values(S.exercicios).sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR')); }
+function Escolher({ pid }) {
+  const [q, setQ] = useState('');
+  const p = S.pacientes[pid];
+  if (!p) return html`<p class="muted">Paciente não encontrado.</p>`;
+  const todos = listaExercicios();
+  if (!todos.length) return html`<${Vazio} icone="book" titulo="A biblioteca está vazia" texto="Cadastre exercícios na biblioteca para montar a rotina." acao=${{ rotulo: 'Ir para a biblioteca', fn: () => { S.sheet = null; S.atual = null; focar(null); S.tab = 'biblioteca'; emit(); } }} />`;
+  const termo = q.trim().toLowerCase();
+  const lista = termo ? todos.filter(e => `${e.titulo} ${e.categoria}`.toLowerCase().includes(termo)) : todos;
+  const naRotina = new Set(p.rotina.map(r => r.exId));
+  const adicionar = e => {
+    mudar(pid, x => { x.rotina.push({ rid: 'r' + rid(8), exId: e.id, nome: e.titulo, categoria: e.categoria, passos: e.passos.slice(), video: e.video, freq: FREQS[0] }); });
+    toast(`${e.titulo} entrou na rotina.`, { icone: 'check' });
+  };
+  return html`<div>
+    <label class="search"><span class="sr">Buscar exercício</span><${Icon} n="search" s=${18} /><input class="inp" type="search" placeholder="Buscar exercício" value=${q} onInput=${e => setQ(e.currentTarget.value)} /></label>
+    ${lista.length ? html`<ul class="pick">${lista.map(e => html`<li key=${e.id}>
+      <div class="tx"><span class=${'cat ' + tint(e.categoria)}>${e.categoria}</span><strong>${e.titulo}</strong><span class="muted">${plural(e.passos.length, 'passo', 'passos')}${e.video ? ' · com vídeo' : ''}</span></div>
+      ${naRotina.has(e.id) ? html`<span class="chip ok"><${Icon} n="check" s=${13} />Na rotina</span>` : html`<button class="btn sm cta" onClick=${() => adicionar(e)}><${Icon} n="plus" s=${16} />Adicionar</button>`}
+    </li>`)}</ul>` : html`<p class="muted" style="margin-top:14px">Nada encontrado para “${q.trim()}”.</p>`}
+  </div>`;
+}
+function Biblioteca() {
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('Todas');
+  const todos = listaExercicios();
+  const cats = ['Todas', ...[...new Set(todos.map(e => e.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR'))];
+  const catOk = cats.includes(cat) ? cat : 'Todas';
+  const termo = q.trim().toLowerCase();
+  const vis = todos.filter(e => (catOk === 'Todas' || e.categoria === catOk) && (!termo || `${e.titulo} ${e.categoria} ${e.passos.join(' ')}`.toLowerCase().includes(termo)));
+  let corpo;
+  if (S.status === 'indisponivel') corpo = html`<${Vazio} icone="alert" titulo="Sem conexão com o banco de dados" texto="Abra o app pelo link do Claude para ver a biblioteca." />`;
+  else if (!S.exReady) corpo = html`<div class="grid">${[1, 2, 3].map(i => html`<div key=${i} class="skel"></div>`)}</div>`;
+  else if (!todos.length) corpo = html`<${Vazio} icone="book" titulo="Biblioteca vazia" texto="Cadastre exercícios com o passo a passo e, se quiser, um link de vídeo." acao=${{ rotulo: 'Cadastrar exercício', fn: () => abrirSheet({ tipo: 'exercicio' }) }} />`;
+  else if (!vis.length) corpo = html`<p class="muted">Nenhum exercício encontrado.</p>`;
+  else corpo = html`<div class="grid">${vis.map(e => html`<button key=${e.id} class="excard" onClick=${() => abrirSheet({ tipo: 'ver', id: e.id })}>
+      <span class=${'cat ' + tint(e.categoria)}>${e.categoria}</span>
+      <strong>${e.titulo}${e.exemplo ? html`<span class="tag">Exemplo</span>` : null}</strong>
+      ${e.passos[0] ? html`<p>${e.passos[0]}</p>` : null}
+      <span class="excard-f"><span><${Icon} n="list" s=${14} />${plural(e.passos.length, 'passo', 'passos')}</span>${e.video ? html`<span><${Icon} n="video" s=${14} />Vídeo</span>` : null}</span>
+    </button>`)}</div>`;
+  return html`<main>
+    <${ProHero} sub="Ideias para montar condutas e rotinas" titulo="Biblioteca de exercícios">
+      <div class="kpis">
+        <div class="kpi"><b>${todos.length}</b><span>Exercícios cadastrados</span></div>
+        <div class="kpi"><b>${cats.length - 1}</b><span>Categorias</span></div>
+        <div class="kpi"><b>${todos.filter(e => e.video).length}</b><span>Com vídeo demonstrativo</span></div>
+        <div class="kpi"><b>${Object.values(S.pacientes).reduce((s, p) => s + p.rotina.length, 0)}</b><span>Prescrições em rotinas</span></div>
+      </div>
+    <//>
+    <div class="in content">
+      <div class="toolbar">
+        <label class="search"><span class="sr">Buscar exercício</span><${Icon} n="search" s=${18} /><input class="inp" type="search" placeholder="Buscar por nome ou passo" value=${q} onInput=${e => setQ(e.currentTarget.value)} /></label>
+        <button class="btn cta" onClick=${() => abrirSheet({ tipo: 'exercicio' })}><${Icon} n="plus" s=${18} />Novo exercício</button>
+      </div>
+      ${todos.length > 0 ? html`<div class="chips-row" role="group" aria-label="Filtrar por categoria">${cats.map(c => html`<button key=${c} class=${'fchip' + (catOk === c ? ' on' : '')} aria-pressed=${catOk === c ? 'true' : 'false'} onClick=${() => setCat(c)}>${c}</button>`)}</div>` : null}
+      ${corpo}
+    </div>
+  </main>`;
+}
+function FormExercicio({ id }) {
+  const e = id ? S.exercicios[id] : null;
+  const [f, setF] = useState({ titulo: e ? e.titulo : '', categoria: e ? e.categoria : '', passos: e ? e.passos.join('\n') : '', video: e ? e.video : '' });
+  const [erro, setErro] = useState('');
+  const cats = [...new Set(Object.values(S.exercicios).map(x => x.categoria))];
+  const campo = k => ev => { const v = ev.currentTarget.value; setF(x => ({ ...x, [k]: v })); };
+  const salvar = ev => {
+    ev.preventDefault();
+    const titulo = f.titulo.trim();
+    if (titulo.length < 2) { setErro('Dê um nome ao exercício.'); return; }
+    const video = f.video.trim();
+    if (video && !safeUrl(video)) { setErro('O link do vídeo precisa começar com https://'); return; }
+    const passos = f.passos.split('\n').map(s => s.replace(/^\s*(\d+\s*[.)-]|[-•*])\s*/, '').trim()).filter(Boolean);
+    if (!passos.length) { setErro('Escreva pelo menos um passo, um por linha.'); return; }
+    const nid = id || 'e' + rid(10);
+    const corpo = { titulo, categoria: f.categoria.trim() || 'Geral', passos, video, exemplo: false, criadoEm: (e && e.criadoEm) || new Date().toISOString() };
+    salvarExercicio(nid, corpo);
+    fecharSheet(); toast(id ? 'Exercício atualizado.' : 'Exercício salvo na biblioteca.', { icone: 'check' });
+  };
+  return html`<form class="form" onSubmit=${salvar} novalidate>
+    <label><span class="lbl">Nome do exercício</span><input class="inp" value=${f.titulo} onInput=${campo('titulo')} maxlength="80" placeholder="Ex.: Ponte de glúteo" /></label>
+    <label><span class="lbl">Categoria</span><input class="inp" value=${f.categoria} onInput=${campo('categoria')} maxlength="30" list="cats-ex" placeholder="Equilíbrio, força, alongamento…" /></label>
+    <datalist id="cats-ex">${cats.map(c => html`<option value=${c}></option>`)}</datalist>
+    <label><span class="lbl">Passo a passo <small>(um passo por linha)</small></span><textarea class="inp" rows="5" value=${f.passos} onInput=${campo('passos')} maxlength="2000" placeholder=${'Deitar de barriga para cima\nElevar o quadril\nSegurar 3 segundos e descer'}></textarea></label>
+    <label><span class="lbl">Link do vídeo <small>(opcional)</small></span><input class="inp" value=${f.video} onInput=${campo('video')} inputmode="url" placeholder="https://" /></label>
+    ${erro ? html`<p class="err" role="alert">${erro}</p>` : null}
+    <div class="form-acts"><button type="button" class="btn ghost" onClick=${fecharSheet}>Cancelar</button><button class="btn cta" type="submit">${id ? 'Salvar alterações' : 'Salvar exercício'}</button></div>
+  </form>`;
+}
+function VerExercicio({ id }) {
+  const [conf, setConf] = useState(false);
+  const e = S.exercicios[id];
+  if (!e) return html`<p class="muted">Este exercício foi removido.</p>`;
+  const usos = Object.values(S.pacientes).filter(p => p.rotina.some(r => r.exId === id)).length;
+  return html`<div class="form">
+    <div><span class=${'cat ' + tint(e.categoria)}>${e.categoria}</span>${e.exemplo ? html`<span class="tag">Exemplo ilustrativo</span>` : null}</div>
+    <ol class="steps">${e.passos.map((s, i) => html`<li key=${i}>${s}</li>`)}</ol>
+    ${e.video ? html`<a class="btn soft" href=${e.video} target="_blank" rel="noopener noreferrer"><${Icon} n="play" s=${16} />Abrir vídeo demonstrativo</a>` : html`<p class="muted">Sem vídeo cadastrado. Edite o exercício para adicionar um link.</p>`}
+    ${usos ? html`<p class="hint">Está na rotina de ${plural(usos, 'paciente', 'pacientes')}. Excluir daqui não tira das rotinas.</p>` : null}
+    <div class="form-acts">
+      ${conf ? html`<button class="btn ghost" onClick=${() => setConf(false)}>Cancelar</button><button class="btn danger" onClick=${() => { fecharSheet(); excluirExercicio(id); }}>Confirmar exclusão</button>`
+        : html`<button class="btn ghost" onClick=${() => setConf(true)}><${Icon} n="trash" s=${16} />Excluir</button><button class="btn cta" onClick=${() => abrirSheet({ tipo: 'exercicio', id })}><${Icon} n="edit" s=${16} />Editar</button>`}
+    </div>
+  </div>`;
+}
+
+/* ================= paciente ================= */
+function Pac() {
+  if (!S.logado) return html`<${Entrada} />`;
+  const p = S.pacientes[S.logado];
+  if (!p) {
+    if (!S.pacReady) return html`<main class="in narrow content"><div class="skel"></div></main>`;
+    return html`<main class="in narrow content"><${Vazio} icone="alert" titulo="Não encontramos o seu plano" texto="O código pode ter mudado. Confira com a sua fisioterapeuta." acao=${{ rotulo: 'Digitar outro código', fn: sair }} /></main>`;
+  }
+  return html`<${Plano} p=${p} />`;
+}
+function Entrada() {
+  const [c, setC] = useState('');
+  const [erroLocal, setErroLocal] = useState('');
+  const erro = erroLocal || S.erroCodigo;
+  const enviar = e => {
+    e.preventDefault();
+    const cod = c.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    if (cod.length !== 6) { setErroLocal('O código tem 6 letras e números.'); return; }
+    setErroLocal(''); S.erroCodigo = null;
+    if (!S.pacReady) {
+      if (S.status === 'indisponivel') { setErroLocal('Sem conexão com o banco de dados. Abra o app pelo link do Claude.'); return; }
+      S.codigoPendente = { cod, manual: true }; toast('Carregando os dados, só um instante.'); return;
+    }
+    tentarEntrar(cod, false);
+  };
+  return html`<main>
+    <section class="hero center"><div class="in narrow">
+      <${Mark} s=${58} />
+      <h1>Seu plano de tratamento</h1>
+      <p class="lead">Digite o código que a sua fisioterapeuta entregou.</p>
+    </div></section>
+    <div class="in narrow content" style="padding-top:0">
+      <form class="panel raised code-card" onSubmit=${enviar}>
+        <label class="lbl" for="codigo">Código de acesso</label>
+        <input id="codigo" class="inp code-inp" value=${c} maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••••" aria-describedby="codigo-ajuda" aria-invalid=${erro ? 'true' : 'false'}
+          onInput=${e => { setC(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)); setErroLocal(''); if (S.erroCodigo) { S.erroCodigo = null; emit(); } }} />
+        ${erro ? html`<p id="codigo-ajuda" class="err" role="alert">${erro}</p>` : html`<p id="codigo-ajuda" class="muted">São 6 letras e números, sem espaços.</p>`}
+        <button class="btn cta block" type="submit">Entrar</button>
+        <p class="soon"><${Icon} n="mail" s=${17} />Em breve: entrada por e-mail, com um código de acesso enviado para a família.</p>
+      </form>
+    </div>
+  </main>`;
+}
+function Plano({ p }) {
+  const regs = S.registros[p.id] || {};
+  const hojeK = diaKey();
+  const feitos = (regs[hojeK] && regs[hojeK].feitos) || {};
+  const n = p.rotina.length;
+  const k = p.rotina.filter(r => feitos[r.rid]).length;
+  const m = media(p.objetivos);
+  const hojeRaw = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const hojeTxt = hojeRaw.charAt(0).toUpperCase() + hojeRaw.slice(1);
+  const condutas = [...p.condutas].reverse();
+  return html`<main>
+    <section class="hero"><div class="in narrow">
+      <div class="pl-top">
+        <div>
+          <p class="hello">Olá${p.responsavel ? `, ${primeiroNome(p.responsavel)}` : ''}</p>
+          <h1>Plano de ${primeiroNome(p.nome)}</h1>
+          ${p.atualizadoEm ? html`<p class="upd"><${Icon} n="refresh" s=${14} />Atualizado ${relativo(p.atualizadoEm)}</p>` : null}
+        </div>
+        <${Ring} v=${m} s=${96} w=${9} on=${true} />
+      </div>
+      <p class="pl-sum">${frase(m, p.objetivos.length > 0)}</p>
+    </div></section>
+    <div class="in narrow stack lift content" style="padding-top:0">
+      <section class="panel raised">
+        <div class="panel-h"><div><h2>Exercícios de hoje</h2><span class="hint">${hojeTxt}</span></div>${n ? html`<span class=${'count' + (k === n ? ' done' : '')} aria-label=${`${k} de ${n} feitos`}>${k}/${n}</span>` : null}</div>
+        ${n ? html`<ul class="tasks">${p.rotina.map(r => html`<${Tarefa} key=${r.rid} r=${r} feito=${!!feitos[r.rid]} onToggle=${() => alternarFeito(p.id, r.rid, n)} />`)}</ul>`
+          : html`<${Vazio} icone="list" titulo="Sua rotina ainda não foi montada" texto="Os exercícios para fazer em casa aparecem aqui assim que a fisioterapeuta escolher." />`}
+        ${n > 0 && k === n ? html`<p class="cheer"><${Icon} n="check" s=${18} w=${3} />Rotina de hoje completa. Ótimo trabalho!</p>` : null}
+        ${n > 0 ? html`<div class="sep"></div><h3 class="mini-h">Sua semana</h3><${Semana} regs=${regs} total=${n} />` : null}
+      </section>
+      <section class="panel">
+        <div class="panel-h"><div><h2>Seus objetivos</h2><span class="hint">Quanto já foi alcançado, segundo a sua fisioterapeuta</span></div></div>
+        ${p.objetivos.length ? html`<ul class="pgoals">${p.objetivos.map(o => html`<li key=${o.id} class=${'pgoal' + fl('obj:' + o.id)}>
+          <div class="pgoal-h"><span>${o.nome}</span><b>${o.pct}%</b></div>
+          <div class="track" role="img" aria-label=${`${o.nome}: ${o.pct}%`}><i style=${`width:${o.pct}%`}></i></div>
+          ${o.pct >= 100 ? html`<span class="chip ok" style="margin-top:10px"><${Icon} n="check" s=${13} />Alcançado</span>` : null}
+        </li>`)}</ul>` : html`<${Vazio} icone="target" titulo="Objetivos em definição" texto="Eles aparecem aqui depois da avaliação." />`}
+      </section>
+      <section class="panel">
+        <div class="panel-h"><div><h2>O que estamos trabalhando</h2><span class="hint">As condutas do seu tratamento</span></div></div>
+        ${condutas.length ? html`<ul class="conds">${condutas.map(c => html`<li key=${c.id} class=${'cond' + fl('cond:' + c.id)}><div class="cond-h"><${Icon} n="calendar" s=${14} />${fmtLonga(c.data) || 'Sem data'}</div><p>${c.texto}</p></li>`)}</ul>`
+          : html`<p class="muted">Ainda não há condutas registradas.</p>`}
+      </section>
+      <button class="btn ghost block" onClick=${sair}>Sair deste plano</button>
+    </div>
+  </main>`;
+}
+function Tarefa({ r, feito, onToggle }) {
+  const [aberto, setAberto] = useState(false);
+  const det = `${r.freq}${r.passos.length ? ` · ${plural(r.passos.length, 'passo', 'passos')}` : ''}`;
+  return html`<li class=${'task' + (feito ? ' done' : '') + fl('rot:' + r.rid)}>
+    <div class="task-row">
+      <button class="tick" role="checkbox" aria-checked=${feito ? 'true' : 'false'} aria-label=${`${r.nome}: marcar como feito hoje`} onClick=${onToggle}>${feito ? html`<${Icon} n="check" s=${18} w=${3} />` : null}</button>
+      <button class="task-tx" aria-expanded=${aberto ? 'true' : 'false'} onClick=${() => setAberto(!aberto)}>
+        <span><strong>${r.nome}</strong><small>${feito ? `Feito hoje · ${det}` : det}</small></span>
+        <${Icon} n=${aberto ? 'chevU' : 'chevD'} s=${20} />
+      </button>
+    </div>
+    ${aberto ? html`<div class="task-body">
+      ${r.passos.length ? html`<ol class="steps">${r.passos.map((s, i) => html`<li key=${i}>${s}</li>`)}</ol>` : html`<p class="muted">Siga a orientação da sua fisioterapeuta.</p>`}
+      ${r.video ? html`<a class="btn sm soft" href=${r.video} target="_blank" rel="noopener noreferrer"><${Icon} n="play" s=${14} />Ver vídeo</a>` : null}
+    </div>` : null}
+  </li>`;
+}
+
+/* ================= app ================= */
+function App() {
+  useStore();
+  let tela;
+  if (S.mode === 'pro') tela = html`<${Pro} />`;
+  else if (S.mode === 'pac') tela = html`<${Pac} />`;
+  else tela = html`<${Home} />`;
+  return html`<${Barra} />${S.aviso ? html`<${Aviso} />` : null}${tela}<${Toasts} /><${SheetHost} />`;
+}
+
+try { const t = localStorage.getItem('moova-tema'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+aplicarModo(lerHash());
+window.addEventListener('hashchange', () => { const m = lerHash(); if (m !== S.mode) { aplicarModo(m); emit(); topo(); } });
+if (window.matchMedia) { const mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', emit); }
+setInterval(() => { if (S.mode !== 'home') emit(); }, 30000);
+raiz.textContent = '';
+render(html`<${App} />`, raiz);
 conectar();
+})();
 </script>
-</body>
-</html>
