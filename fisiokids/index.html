@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>FisioKids Acompanhamento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: cream canvas, forest-green header band, white clinical cards with teal progress. */
+:root{
+  --bg:#EEEBE6; --surface:#FFFFFF; --soft:#F7F5F1; --ink:#1E2A21; --muted:#66716A;
+  --forest:#34483A; --forest-deep:#263629; --accent:#2E9C7E; --accent-ink:#1F7A62;
+  --accent-soft:#DDF1EA; --warn:#B8691F; --warn-soft:#FBEBD9; --line:#DCD8D1; --on-forest:#F3F1EC;
+  --danger:#B23B3B; --danger-soft:#F9E1E1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131A15; --surface:#1D2720; --soft:#243029; --ink:#EEF2EC; --muted:#A3AEA6;
+    --forest:#22322A; --forest-deep:#18231C; --accent:#3DBE9C; --accent-ink:#7EDCC0;
+    --accent-soft:#1E3C33; --warn:#E8A063; --warn-soft:#3A2B1C; --line:#33413A; --on-forest:#EEF2EC;
+    --danger:#E37B7B; --danger-soft:#3D2222;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131A15; --surface:#1D2720; --soft:#243029; --ink:#EEF2EC; --muted:#A3AEA6;
+  --forest:#22322A; --forest-deep:#18231C; --accent:#3DBE9C; --accent-ink:#7EDCC0;
+  --accent-soft:#1E3C33; --warn:#E8A063; --warn-soft:#3A2B1C; --line:#33413A; --on-forest:#EEF2EC;
+  --danger:#E37B7B; --danger-soft:#3D2222;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;
+  padding-inline:max(16px, env(safe-area-inset-left,0px)) max(16px, env(safe-area-inset-right,0px));
+  padding-bottom:40px;min-height:100%}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto}
+
+/* Header band */
+.top{background:var(--forest);color:var(--on-forest);margin:0 calc(-1*max(16px, env(safe-area-inset-left,0px))) 28px;padding:22px max(16px, env(safe-area-inset-left,0px)) 26px}
+.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:11px;opacity:.75;margin-bottom:4px}
+.brand h1{font-size:30px;line-height:1.1}
+.brand p{margin:6px 0 0;opacity:.8;font-size:14px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;background:var(--forest-deep);padding:4px;border-radius:999px}
+.tabs button{background:none;border:0;color:var(--on-forest);opacity:.7;padding:8px 16px;border-radius:999px;font-weight:500}
+.tabs button[aria-selected="true"]{background:var(--accent);opacity:1;color:#fff}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:var(--on-forest);padding:8px 14px;border-radius:999px;font-size:13px}
+
+/* Cards and sections */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;display:block;width:100%}
+button.card:hover{border-color:var(--accent)}
+.card h3{font-size:19px;margin-bottom:4px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.sec>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec>header h2{font-size:21px}
+.muted{color:var(--muted);font-size:13px}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.done{background:var(--accent);color:#fff}
+.pac-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:10px 0 8px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-ink));border-radius:999px;transition:width .4s ease}
+
+/* Buttons and forms */
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger-soft)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:6px;flex:1 1 180px;min-width:0}
+.field label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+input,select,textarea{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.item{background:var(--soft);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.item.flat{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
+.goal{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.goal input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);padding:0;background:none;border:0}
+.pct{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:0 0 auto}
+.check.on span{text-decoration:line-through;color:var(--muted)}
+.steps{margin:8px 0 0;padding-left:20px;font-size:14px}
+.steps li{margin:3px 0}
+.hist{display:grid;gap:12px}
+.hist .item{display:grid;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:8px}
+.hero button{min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.hero button strong{font-family:"Playfair Display",Georgia,serif;font-size:24px;font-weight:600}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--forest);color:var(--on-forest);padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px);z-index:20}
+.top-band{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--forest);z-index:10}
+.sub{font-size:14px;margin:0 0 14px}
+.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.14em;font-weight:700;font-size:18px;color:var(--accent-ink)}
+@media (max-width:560px){ .brand h1{font-size:25px} .sec{padding:16px} }
+@media (prefers-reduced-motion:reduce){ .bar i{transition:none} }
+</style>
+</head>
+<body>
+<div class="top-band" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <small>Fisioterapia pediátrica</small>
+      <h1>FisioKids</h1>
+      <p>Acompanhamento do paciente, da conduta à evolução.</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</header>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, props, ...kids){
+  const n = document.createElement(tag);
+  if (props) for (const k in props){
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'on') { for (const ev in v) n.addEventListener(ev, v[ev]); }
+    else if (k === 'class') n.className = v;
+    else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled') n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)){
+    if (c == null || c === false) continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+const uid = (n = 8) => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+const codigo = () => uid(6).toUpperCase();
+const hoje = () => new Date().toLocaleDateString('pt-BR');
+const media = objs => { const l = objs || []; return l.length ? Math.round(l.reduce((s, o) => s + (o.pct || 0), 0) / l.length) : 0; };
+const fmtData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }); };
+
+let toastT;
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = h('div', { class: 'toast', role: 'status' }, msg);
+  document.body.append(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600);
+}
+
+/* ---------- state ---------- */
+const S = {
+  db: null, mode: 'home', tab: 'pacientes', atual: null, logado: null,
+  pacientes: {}, exercicios: {}, sessoes: {}, ready: false, erro: null
+};
+let subs = { pac: null, ex: null, ses: null };
+let sesPid = null;
+
+/* ---------- data layer ---------- */
+async function conectar(){
+  try { S.db = await window.claude?.use?.('db'); } catch (e) { S.db = null; }
+  if (!S.db){ S.erro = 'Não foi possível conectar ao banco de dados. Recarregue a página.'; render(); return; }
+  subs.pac = S.db.collection('pacientes').onSnapshot(snap => {
+    S.pacientes = {};
+    snap.docs.forEach(d => { if (d.exists) S.pacientes[d.id] = d.data(); });
+    S.ready = true; render();
+  }, e => { S.erro = msgErro(e); render(); });
+  subs.ex = S.db.collection('exercicios').onSnapshot(snap => {
+    S.exercicios = {};
+    snap.docs.forEach(d => { if (d.exists) S.exercicios[d.id] = d.data(); });
+    render();
+  }, e => { S.erro = msgErro(e); render(); });
+  render();
+}
+function msgErro(e){
+  if (e?.code === 'quota_exceeded') return 'O banco cheio. Apague registros antigos para continuar.';
+  if (e?.code === 'invalid_argument') return 'Não foi possível salvar. Confira se você tem acesso de edição.';
+  return 'Conexão instável. Tente de novo em instantes.';
+}
+function seguirSessoes(pid){
+  if (sesPid === pid) return;
+  if (subs.ses) subs.ses();
+  sesPid = pid; subs.ses = null;
+  if (!pid || !S.db) return;
+  subs.ses = S.db.collection('pacientes/' + pid + '/sessoes').onSnapshot(snap => {
+    S.sessoes[pid] = snap.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    render();
+  }, e => { S.erro = msgErro(e); render(); });
+}
+async function gravarPaciente(id){
+  try { await S.db.doc('pacientes/' + id).set(S.pacientes[id]); }
+  catch (e) { toast(msgErro(e)); }
+}
+async function gravarExercicio(id, dados){
+  try { await S.db.doc('exercicios/' + id).set(dados); toast('Exercício salvo'); }
+  catch (e) { toast(msgErro(e)); }
+}
+
+/* ---------- navegação ---------- */
+function ir(patch){ Object.assign(S, patch); render(); window.scrollTo({ top: 0 }); }
+function abrirPaciente(id){ seguirSessoes(id); ir({ atual: id }); }
+function voltar(){ if (S.mode === 'fisio') { seguirSessoes(null); ir({ atual: null }); } else { ir({ logado: null, mode: 'home' }); } }
+
+function renderNav(){
+  const nav = $('#nav'); nav.replaceChildren();
+  if (S.mode === 'fisio' && !S.atual){
+    nav.append(h('div', { class: 'tabs', role: 'tablist' },
+      h('button', { role: 'tab', 'aria-selected': S.tab === 'pacientes', on: { click: () => ir({ tab: 'pacientes' }) } }, 'Pacientes'),
+      h('button', { role: 'tab', 'aria-selected': S.tab === 'exercicios', on: { click: () => ir({ tab: 'exercicios' }) } }, 'Biblioteca')));
+  }
+  if (S.mode !== 'home') nav.append(h('button', { class: 'ghost', on: { click: () => { seguirSessoes(null); ir({ mode: 'home', atual: null, logado: null }); } } }, 'Início'));
+}
+
+/* ---------- telas ---------- */
+function telaHome(){
+  return h('section', null,
+    h('p', { class: 'sub' }, 'Quem está usando?'),
+    h('div', { class: 'hero' },
+      h('button', { class: 'card', on: { click: () => ir({ mode: 'fisio', tab: 'pacientes', atual: null }) } },
+        h('span', { class: 'eyebrow' }, 'Equipe'),
+        h('strong', null, 'Sou fisioterapeuta'),
+        h('span', { class: 'muted' }, 'Cadastre pacientes, defina objetivos, condutas e registre cada sessão.')),
+      h('button', { class: 'card', on: { click: () => ir({ mode: 'paciente', logado: null }) } },
+        h('span', { class: 'eyebrow' }, 'Família'),
+        h('strong', null, 'Sou paciente'),
+        h('span', { class: 'muted' }, 'Entre com o código que a fisioterapeuta te entregou e veja sua evolução e rotina.'))));
+}
+
+function telaNovoPaciente(){
+  let nome, idade, dx;
+  const box = h('div', { class: 'sec' },
+    h('header', null, h('h2', null, 'Novo paciente'), h('span', { class: 'muted' }, 'Código de acesso gerado automaticamente')),
+    h('div', { class: 'row' },
+      h('div', { class: 'field' }, h('label', { for: 'np-nome' }, 'Nome da criança'), nome = h('input', { id: 'np-nome', placeholder: 'Ex.: Pedro Henrique' })),
+      h('div', { class: 'field', style: 'flex:0 1 120px' }, h('label', { for: 'np-idade' }, 'Idade'), idade = h('input', { id: 'np-idade', type: 'number', min: 0, max: 18, placeholder: 'anos' })),
+      h('div', { class: 'field' }, h('label', { for: 'np-dx' }, 'Diagnóstico'), dx = h('input', { id: 'np-dx', placeholder: 'Ex.: Síndrome de Down' }))),
+    h('div', { class: 'row', style: 'margin-top:14px' },
+      h('button', { class: 'btn', on: { click: async () => {
+        const n = nome.value.trim();
+        if (!n) return toast('Informe o nome da criança');
+        const id = uid(10);
+        const dados = { nome: n, idade: idade.value || '', diagnostico: dx.value.trim(), codigo: codigo(), criadoEm: new Date().toISOString(), objetivos: [], condutas: [], rotina: [] };
+        S.pacientes[id] = dados;
+        await gravarPaciente(id);
+        toast('Paciente criado. Código: ' + dados.codigo);
+        abrirPaciente(id);
+      } } }, 'Criar paciente'),
+      h('button', { class: 'btn line', on: { click: () => { box.remove(); } } }, 'Cancelar')));
+  return box;
+}
+
+function telaListaPacientes(){
+  const ids = Object.keys(S.pacientes).sort((a, b) => S.pacientes[a].nome.localeCompare(S.pacientes[b].nome));
+  const wrap = h('section', null);
+  const topo = h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:14px' },
+    h('p', { class: 'sub', style: 'margin:0' }, ids.length ? ids.length + ' paciente' + (ids.length > 1 ? 's' : '') + ' em acompanhamento' : 'Nenhum paciente ainda'),
+    h('button', { class: 'btn', on: { click: () => { const f = $('#novo'); if (f) f.remove(); else wrap.prepend(h('div', { id: 'novo' }, telaNovoPaciente())); } } }, '+ Novo paciente'));
+  wrap.append(topo);
+  if (!ids.length) wrap.append(h('div', { class: 'empty' }, 'Cadastre o primeiro paciente. O código gerado é o que o paciente usa para entrar no app.'));
+  else wrap.append(h('div', { class: 'grid' }, ids.map(id => {
+    const p = S.pacientes[id]; const m = media(p.objetivos);
+    return h('button', { class: 'card', on: { click: () => abrirPaciente(id) } },
+      h('div', { class: 'pac-top' }, h('h3', null, p.nome), p.diagnostico ? h('span', { class: 'pill' }, p.diagnostico) : null),
+      h('div', { class: 'bar', role: 'img', 'aria-label': 'Progresso médio ' + m + '%' }, h('i', { style: 'width:' + m + '%' })),
+      h('div', { class: 'muted' }, m + '% dos objetivos · ' + (p.objetivos || []).length + ' objetivos · ' + (p.condutas || []).length + ' condutas'));
+  })));
+  return wrap;
+}
+
+function telaBiblioteca(){
+  const ids = Object.keys(S.exercicios).sort((a, b) => S.exercicios[a].titulo.localeCompare(S.exercicios[b].titulo));
+  let t, cat, passos, video;
+  const novo = h('div', { class: 'sec' },
+    h('header', null, h('h2', null, 'Novo exercício'), h('span', { class: 'muted' }, 'Um passo por linha')),
+    h('div', { class: 'row' },
+      h('div', { class: 'field' }, h('label', { for: 'ex-t' }, 'Nome'), t = h('input', { id: 'ex-t' })),
+      h('div', { class: 'field' }, h('label', { for: 'ex-c' }, 'Categoria'), cat = h('input', { id: 'ex-c', placeholder: 'Equilíbrio, força, coordenação...' }))),
+    h('div', { class: 'field', style: 'margin-top:12px' }, h('label', { for: 'ex-p' }, 'Passo a passo'), passos = h('textarea', { id: 'ex-p' })),
+    h('div', { class: 'field', style: 'margin-top:12px' }, h('label', { for: 'ex-v' }, 'Link do vídeo (opcional)'), video = h('input', { id: 'ex-v', placeholder: 'https://...' })),
+    h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn', on: { click: async () => {
+      if (!t.value.trim()) return toast('Dê um nome ao exercício');
+      const vid = video.value.trim();
+      if (vid && !/^https:\/\//.test(vid)) return toast('O vídeo precisa começar com https://');
+      const id = uid(10);
+      await gravarExercicio(id, { titulo: t.value.trim(), categoria: cat.value.trim() || 'Geral', passos: passos.value.split('\n').map(s => s.trim()).filter(Boolean), video: vid, criadoEm: new Date().toISOString() });
+      t.value = ''; cat.value = ''; passos.value = ''; video.value = '';
+    } } }, 'Salvar exercício')));
+  return h('section', null,
+    novo,
+    ids.length ? h('div', { class: 'grid' }, ids.map(id => exCard(id, S.exercicios[id], true))) :
+      h('div', { class: 'empty' }, 'A biblioteca está vazia. Cadastre exercícios para montar as rotinas dos pacientes.'));
+}
+
+function exCard(id, e, editavel){
+  return h('article', { class: 'card' },
+    h('div', { class: 'pac-top' }, h('h3', null, e.titulo), h('span', { class: 'pill' }, e.categoria || 'Geral')),
+    e.exemplo ? h('div', { class: 'muted' }, 'Exemplo ilustrativo') : null,
+    h('ol', { class: 'steps' }, (e.passos || []).map(p => h('li', null, p))),
+    e.video ? h('p', { style: 'margin:10px 0 0' }, h('a', { href: e.video, target: '_blank', rel: 'noopener' }, 'Abrir vídeo demonstrativo')) : null,
+    editavel ? h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn danger small', on: { click: async () => {
+      try { await S.db.doc('exercicios/' + id).delete(); toast('Exercício removido'); } catch (err) { toast(msgErro(err)); }
+    } } }, 'Remover')) : null);
+}
+
+function bloco(titulo, sub, corpo){
+  return h('section', { class: 'sec' }, h('header', null, h('h2', null, titulo), sub ? h('span', { class: 'muted' }, sub) : null), corpo);
+}
+
+function telaPaciente(id, editavel){
+  const p = S.pacientes[id];
+  if (!p) return h('div', { class: 'empty' }, 'Paciente não encontrado.');
+  const objs = p.objetivos || [];
+  const m = media(objs);
+  const sessoes = S.sessoes[id] || [];
+  const alertas = objs.filter(o => o.pct < 30).map(o => ({ t: 'Atenção: ' + o.nome, d: 'Progresso ainda baixo. Reveja a conduta ou a frequência.' }))
+    .concat(objs.filter(o => o.pct >= 80).map(o => ({ t: 'Quase lá: ' + o.nome, d: 'Objetivo perto do fim. Defina o próximo passo.' })));
+
+  const top = h('section', { class: 'sec' },
+    h('header', null, h('div', null, h('span', { class: 'eyebrow' }, editavel ? 'Ficha clínica' : 'Acompanhamento'), h('h2', { style: 'margin-top:4px' }, p.nome)),
+      h('span', { class: 'muted' }, [p.idade ? p.idade + ' anos' : '', p.diagnostico].filter(Boolean).join(' · '))),
+    h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end' },
+      h('div', { style: 'flex:1 1 260px;min-width:0' },
+        h('div', { class: 'muted' }, 'Progresso geral'),
+        h('div', { class: 'bar', role: 'img', 'aria-label': 'Progresso geral ' + m + '%' }, h('i', { style: 'width:' + m + '%' })),
+        h('div', { class: 'pct', style: 'font-size:26px' }, m + '%')),
+      editavel ? h('div', { style: 'text-align:right' }, h('div', { class: 'muted' }, 'Código de acesso do paciente'),
+        h('div', { class: 'code' }, p.codigo),
+        h('button', { class: 'btn line small', style: 'margin-top:6px', on: { click: async () => {
+          try { await navigator.clipboard.writeText(p.codigo); toast('Código copiado'); } catch (e) { toast('Copie o código: ' + p.codigo); }
+        } } }, 'Copiar código')) : null),
+    alertas.length ? h('ul', { class: 'list', style: 'margin-top:16px' }, alertas.map(a => h('li', { class: 'item' }, h('strong', null, a.t), h('div', { class: 'muted' }, a.d)))) : null);
+
+  const objetivos = bloco('Objetivos terapêuticos', editavel ? 'Arraste para atualizar o percentual' : 'Quanto já foi alcançado',
+    h('div', null,
+      objs.length ? h('ul', { class: 'list' }, objs.map((o, i) => {
+        const pct = h('span', { class: 'pct' }, o.pct + '%');
+        const range = h('input', { type: 'range', min: 0, max: 100, step: 5, value: o.pct, 'aria-label': 'Progresso de ' + o.nome, disabled: !editavel });
+        range.addEventListener('input', () => { pct.textContent = range.value + '%'; });
+        range.addEventListener('change', async () => { o.pct = +range.value; await gravarPaciente(id); });
+        return h('li', { class: 'item' }, h('div', { class: 'goal' }, h('strong', null, o.nome), pct, range,
+          editavel ? h('button', { class: 'btn danger small', style: 'justify-self:end', on: { click: async () => { p.objetivos.splice(i, 1); await gravarPaciente(id); } } }, 'Remover') : null));
+      })) : h('div', { class: 'muted' }, 'Nenhum objetivo definido ainda.'),
+      editavel ? addLinha('Ex.: Equilíbrio em apoio unipodal por 10 s', 'Adicionar objetivo', async (v) => { p.objetivos = [...objs, { nome: v, pct: 0 }]; await gravarPaciente(id); }) : null));
+
+  const condutas = bloco('Condutas', 'O que será feito para alcançar os objetivos',
+    h('div', null,
+      (p.condutas || []).length ? h('ul', { class: 'list' }, [...p.condutas].reverse().map((c, ri) => {
+        const i = p.condutas.length - 1 - ri;
+        return h('li', { class: 'item' }, h('div', { class: 'muted' }, c.data), h('div', { style: 'white-space:pre-wrap' }, c.texto),
+          editavel ? h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'btn danger small', on: { click: async () => { p.condutas.splice(i, 1); await gravarPaciente(id); } } }, 'Remover')) : null);
+      })) : h('div', { class: 'muted' }, 'Sem condutas registradas.'),
+      editavel ? addLinha('Ex.: 3x por semana, treino de marcha em escada com apoio', 'Adicionar conduta', async (v) => { p.condutas = [...(p.condutas || []), { texto: v, data: hoje() }]; await gravarPaciente(id); }, true) : null));
+
+  const rotina = bloco('Rotina de exercícios', 'Feitos em casa e na clínica',
+    h('div', null,
+      editavel ? h('div', { class: 'row', style: 'margin-bottom:12px' },
+        (() => { const sel = h('select', { 'aria-label': 'Escolher exercício' }, h('option', { value: '' }, 'Escolha um exercício da biblioteca'),
+          Object.keys(S.exercicios).map(eid => h('option', { value: eid }, S.exercicios[eid].titulo)));
+          return [sel, h('button', { class: 'btn', on: { click: async () => {
+            if (!sel.value) return toast('Escolha um exercício');
+            const e = S.exercicios[sel.value];
+            p.rotina = [...(p.rotina || []), { exId: sel.value, nome: e.titulo, categoria: e.categoria, passos: e.passos || [], video: e.video || '', freq: '1x ao dia' }];
+            await gravarPaciente(id);
+          } } }, 'Adicionar')]; })()) : null,
+      (p.rotina || []).length ? h('ul', { class: 'list' }, p.rotina.map((r, i) => {
+        return h('li', { class: 'item' }, h('div', { class: 'pac-top' }, h('strong', null, r.nome), h('span', { class: 'pill' }, r.freq || '')),
+          h('ol', { class: 'steps' }, (r.passos || []).map(s => h('li', null, s))),
+          r.video ? h('a', { href: r.video, target: '_blank', rel: 'noopener', style: 'font-size:14px' }, 'Ver vídeo demonstrativo') : null,
+          editavel ? h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn danger small', on: { click: async () => { p.rotina.splice(i, 1); await gravarPaciente(id); } } }, 'Remover')) : null);
+      })) : h('div', { class: 'muted' }, 'Nenhum exercício na rotina ainda.')));
+
+  const evolucao = bloco('Evolução', 'Registro de cada sessão',
+    h('div', null,
+      editavel ? sessaoForm(id, p) : null,
+      sessoes.length ? h('div', { class: 'hist' }, sessoes.map(s => h('div', { class: 'item' },
+        h('div', { class: 'row', style: 'justify-content:space-between' }, h('strong', null, fmtData(s.data) || s.dataTexto), h('span', { class: 'pill' }, (s.progresso || []).length + ' objetivos')),
+        s.nota ? h('div', { style: 'white-space:pre-wrap' }, s.nota) : null,
+        h('div', { class: 'chips' }, (s.progresso || []).map(g => h('span', { class: 'chip' }, g.nome + ': ' + g.pct + '%'))))))
+        : h('div', { class: 'empty' }, 'As sessões registradas aparecem aqui, em ordem de data.')));
+
+  const rotinaCompleta = [top, objetivos, condutas, rotina, evolucao];
+  return h('div', null, rotinaCompleta);
+}
+
+function addLinha(ph, rotulo, fn, area){
+  const input = area ? h('textarea', { 'aria-label': rotulo, placeholder: ph }) : h('input', { 'aria-label': rotulo, placeholder: ph });
+  const btn = h('button', { class: 'btn', on: { click: async () => {
+    const v = input.value.trim();
+    if (!v) return toast('Escreva antes de adicionar');
+    btn.disabled = true;
+    try { await fn(v); input.value = ''; } finally { btn.disabled = false; }
+  } } }, rotulo);
+  return h('div', { class: 'row', style: 'margin-top:14px;align-items:stretch' }, h('div', { class: 'field', style: 'flex:1 1 280px' }, input), btn);
+}
+
+function sessaoForm(id, p){
+  const nota = h('textarea', { 'aria-label': 'Anotação da sessão', placeholder: 'O que foi feito, como a criança reagiu, o que melhorou e o que falta.' });
+  const data = h('input', { type: 'date', 'aria-label': 'Data da sessão', value: new Date().toISOString().slice(0, 10) });
+  return h('div', { class: 'item', style: 'margin-bottom:14px' },
+    h('strong', null, 'Registrar sessão'),
+    h('p', { class: 'muted', style: 'margin:4px 0 10px' }, 'Os percentuais atuais dos objetivos são salvos junto com a anotação.'),
+    h('div', { class: 'row' }, h('div', { class: 'field', style: 'flex:0 1 200px' }, h('label', null, 'Data'), data)),
+    h('div', { class: 'field', style: 'margin-top:10px' }, nota),
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn', on: { click: async () => {
+      if (!nota.value.trim() && !(p.objetivos || []).length) return toast('Escreva uma anotação');
+      const dt = data.value ? new Date(data.value + 'T12:00:00').toISOString() : new Date().toISOString();
+      try {
+        await S.db.collection('pacientes/' + id + '/sessoes').add({ data: dt, nota: nota.value.trim(), progresso: (p.objetivos || []).map(o => ({ nome: o.nome, pct: o.pct })) });
+        nota.value = ''; toast('Sessão registrada');
+      } catch (e) { toast(msgErro(e)); }
+    } } }, 'Salvar sessão')));
+}
+
+/* Rotina do paciente: checklist local (cada aparelho guarda o que foi feito). */
+function telaAcessoPaciente(){
+  let codeIn;
+  const erro = S.logadoErro ? h('div', { class: 'note' }, S.logadoErro) : null;
+  return h('section', { class: 'sec', style: 'max-width:520px;margin:0 auto' },
+    h('span', { class: 'eyebrow' }, 'Acesso do paciente'),
+    h('h2', { style: 'margin:6px 0 10px' }, 'Digite seu código'),
+    h('p', { class: 'muted', style: 'margin:0 0 14px' }, 'O código de 6 letras e números foi entregue pela fisioterapeuta.'),
+    erro,
+    h('div', { class: 'field' }, h('label', { for: 'cod' }, 'Código de acesso'),
+      codeIn = h('input', { id: 'cod', autocomplete: 'off', maxlength: 6, placeholder: 'Ex.: K7M2QP', style: 'text-transform:uppercase;letter-spacing:.14em;font-size:18px' })),
+    h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn', on: { click: () => {
+      const c = codeIn.value.trim().toUpperCase();
+      const pid = Object.keys(S.pacientes).find(k => S.pacientes[k].codigo === c);
+      if (!pid) { S.logadoErro = 'Código não encontrado. Confira com a fisioterapeuta.'; return render(); }
+      S.logadoErro = null; seguirSessoes(pid); ir({ logado: pid });
+    } } }, 'Entrar')));
+}
+
+function telaRotinaPaciente(pid){
+  const p = S.pacientes[pid];
+  if (!p) return h('div', { class: 'empty' }, 'Não encontramos seu cadastro. Confira o código com a fisioterapeuta.');
+  const chave = 'fk-rotina-' + pid;
+  let feitos = {};
+  try { feitos = JSON.parse(localStorage.getItem(chave) || '{}'); } catch (e) { feitos = {}; }
+  const salvar = () => { try { localStorage.setItem(chave, JSON.stringify(feitos)); } catch (e) {} };
+  const rotina = (p.rotina || []).map((r, i) => {
+    const key = (r.exId || 'x') + '-' + i;
+    const cb = h('input', { type: 'checkbox', checked: !!feitos[key] });
+    const linha = h('label', { class: 'check item' + (feitos[key] ? ' on' : '') }, cb,
+      h('span', null, h('strong', null, r.nome), h('div', { class: 'muted' }, r.freq || ''),
+        h('ol', { class: 'steps' }, (r.passos || []).map(s => h('li', null, s))),
+        r.video ? h('a', { href: r.video, target: '_blank', rel: 'noopener', style: 'font-size:14px' }, 'Ver vídeo demonstrativo') : null));
+    cb.addEventListener('change', () => { feitos[key] = cb.checked; linha.classList.toggle('on', cb.checked); salvar(); });
+    return linha;
+  });
+  const hoje_ = (p.rotina || []).length;
+  const feitosN = Object.values(feitos).filter(Boolean).length;
+  return h('div', null,
+    h('section', { class: 'sec' },
+      h('span', { class: 'eyebrow' }, 'Olá'),
+      h('h2', { style: 'margin:4px 0 6px' }, 'Acompanhamento de ' + p.nome),
+      h('p', { class: 'muted', style: 'margin:0' }, p.diagnostico || ''),
+      h('div', { class: 'bar', role: 'img', 'aria-label': 'Progresso ' + media(p.objetivos) + '%' }, h('i', { style: 'width:' + media(p.objetivos) + '%' })),
+      h('div', { class: 'muted' }, media(p.objetivos) + '% dos objetivos alcançados')),
+    h('section', { class: 'sec' },
+      h('header', null, h('h2', null, 'Minha rotina em casa'), h('span', { class: 'pill' }, hoje_ ? feitosN + ' de ' + hoje_ + ' feitos' : 'Sem rotina')),
+      hoje_ ? h('div', { class: 'list' }, rotina) : h('div', { class: 'muted' }, 'Sua fisioterapeuta ainda não montou a rotina.')),
+    h('section', { class: 'sec' }, h('header', null, h('h2', null, 'Meus objetivos')),
+      (p.objetivos || []).length ? h('ul', { class: 'list' }, p.objetivos.map(o => h('li', { class: 'item' },
+        h('div', { class: 'goal' }, h('strong', null, o.nome), h('span', { class: 'pct' }, o.pct + '%')),
+        h('div', { class: 'bar', role: 'img', 'aria-label': o.nome + ': ' + o.pct + '%' }, h('i', { style: 'width:' + o.pct + '%' }))))) :
+        h('div', { class: 'muted' }, 'Os objetivos aparecem aqui assim que forem definidos.')),
+    h('section', { class: 'sec' }, h('header', null, h('h2', null, 'O que estamos fazendo')),
+      (p.condutas || []).length ? h('ul', { class: 'list' }, [...p.condutas].reverse().map(c => h('li', { class: 'item' }, h('div', { class: 'muted' }, c.data), h('div', { style: 'white-space:pre-wrap' }, c.texto)))) :
+        h('div', { class: 'muted' }, 'Sem condutas registradas.')),
+    h('section', { class: 'sec' }, h('header', null, h('h2', null, 'Minha evolução')),
+      (S.sessoes[pid] || []).length ? h('div', { class: 'hist' }, S.sessoes[pid].map(s => h('div', { class: 'item' },
+        h('strong', null, fmtData(s.data)), s.nota ? h('div', { style: 'white-space:pre-wrap' }, s.nota) : null,
+        h('div', { class: 'chips' }, (s.progresso || []).map(g => h('span', { class: 'chip' }, g.nome + ': ' + g.pct + '%')))))) :
+        h('div', { class: 'muted' }, 'As sessões feitas com a fisioterapeuta aparecem aqui.')));
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderNav();
+  const app = $('#app');
+  app.replaceChildren();
+  if (S.erro) app.append(h('div', { class: 'note', role: 'alert' }, S.erro));
+  if (!S.db && !S.erro){ app.append(h('div', { class: 'empty' }, 'Conectando ao banco de dados...')); return; }
+
+  if (S.mode === 'home'){ app.append(telaHome()); return; }
+
+  if (S.mode === 'fisio'){
+    if (!S.atual){
+      if (!S.ready){ app.append(h('div', { class: 'empty' }, 'Carregando pacientes...')); return; }
+      app.append(S.tab === 'exercicios' ? telaBiblioteca() : telaListaPacientes());
+    } else {
+      app.append(h('button', { class: 'btn line small', style: 'margin-bottom:14px', on: { click: voltar } }, '← Voltar para pacientes'));
+      app.append(telaPaciente(S.atual, true));
+    }
+    return;
+  }
+
+  if (S.mode === 'paciente'){
+    if (!S.logado){ app.append(telaAcessoPaciente()); return; }
+    app.append(h('button', { class: 'btn line small', style: 'margin-bottom:14px', on: { click: () => { seguirSessoes(null); ir({ logado: null }); } } }, '← Trocar código'));
+    app.append(telaRotinaPaciente(S.logado));
+  }
+}
+
+/* Atualiza só o que depende da biblioteca, para não derrubar o formulário aberto. */
+conectar();
+</script>
+</body>
+</html>
