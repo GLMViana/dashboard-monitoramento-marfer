@@ -216,7 +216,23 @@ function renderNav(){
       h('button', { role: 'tab', 'aria-selected': S.tab === 'exercicios', on: { click: () => ir({ tab: 'exercicios' }) } }, 'Biblioteca')));
   }
   if (S.mode !== 'home') nav.append(h('button', { class: 'ghost', on: { click: () => { seguirSessoes(null); ir({ mode: 'home', atual: null, logado: null }); } } }, 'Início'));
+  nav.append(h('button', { class: 'ghost', 'aria-label': 'Alternar entre modo diurno e noturno', on: { click: alternarTema } }, temaAtual() === 'dark' ? 'Modo diurno' : 'Modo noturno'));
 }
+function temaAtual(){
+  const t = document.documentElement.dataset.theme;
+  if (t) return t;
+  return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function alternarTema(){
+  const novo = temaAtual() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = novo;
+  try { localStorage.setItem('fk-tema', novo); } catch (e) {}
+  render();
+}
+try {
+  const salvo = localStorage.getItem('fk-tema');
+  if (salvo === 'dark' || salvo === 'light') document.documentElement.dataset.theme = salvo;
+} catch (e) {}
 
 /* ---------- telas ---------- */
 function telaHome(){
