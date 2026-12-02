@@ -474,12 +474,7 @@ function telaRotinaPaciente(pid){
         h('div', { class: 'muted' }, 'Os objetivos aparecem aqui assim que forem definidos.')),
     h('section', { class: 'sec' }, h('header', null, h('h2', null, 'O que estamos fazendo')),
       (p.condutas || []).length ? h('ul', { class: 'list' }, [...p.condutas].reverse().map(c => h('li', { class: 'item' }, h('div', { class: 'muted' }, c.data), h('div', { style: 'white-space:pre-wrap' }, c.texto)))) :
-        h('div', { class: 'muted' }, 'Sem condutas registradas.')),
-    h('section', { class: 'sec' }, h('header', null, h('h2', null, 'Minha evolução')),
-      (S.sessoes[pid] || []).length ? h('div', { class: 'hist' }, S.sessoes[pid].map(s => h('div', { class: 'item' },
-        h('strong', null, fmtData(s.data)), s.nota ? h('div', { style: 'white-space:pre-wrap' }, s.nota) : null,
-        h('div', { class: 'chips' }, (s.progresso || []).map(g => h('span', { class: 'chip' }, g.nome + ': ' + g.pct + '%')))))) :
-        h('div', { class: 'muted' }, 'As sessões feitas com a fisioterapeuta aparecem aqui.')));
+        h('div', { class: 'muted' }, 'Sem condutas registradas.')));
 }
 
 /* ---------- render ---------- */
