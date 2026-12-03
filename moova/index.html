@@ -995,7 +995,7 @@ function Grafico({ sess, atual, temObj }) {
         <text class="vend" x=${X(ult) - 12} y=${Math.max(14, Y(pts[ult].v) - 12)} text-anchor="end">${pts[ult].v}%</text>
         ${pts.map((p, i) => html`<circle class="hit" cx=${X(i)} cy=${Y(p.v)} r="18" tabindex="0" role="button" aria-label=${`${p.longo}: média ${p.v}%`} onMouseEnter=${() => setAtivo(i)} onMouseLeave=${() => setAtivo(null)} onFocus=${() => setAtivo(i)} onBlur=${() => setAtivo(null)} onClick=${() => setAtivo(ativo === i ? null : i)} />`)}
       </svg>
-      ${a ? html`<div class="tip" style=${`left:${Math.min(Math.max(X(ativo), 80), w - 80)}px;top:${Y(a.v)}px`}><b>${a.v}%</b> de média · ${a.longo}</div>` : null}`;
+      ${a ? html`<div class="tip" style=${`left:${Math.min(Math.max(X(ativo), 110), w - 110)}px;top:${Y(a.v)}px`}><b>${a.v}%</b> de média · ${a.longo}</div>` : null}`;
   }
   return html`<div class="chart" ref=${ref}>${corpo}</div>`;
 }
