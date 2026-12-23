@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alertas de horário</title>
+<meta name="claude:search" content="Protótipo de central de monitoramento de frota que compara o horário previsto de cada viagem com a posição do caminhão. O monitor vê saídas adiantadas, atrasos e rastreador sem sinal, marca que está vendo e registra o motivo. Tela azul com fila de alertas ao lado das viagens em andamento. Posições simuladas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#0e2a6b;--azul:light-dark(#1273b0,#4bb8f0);--bg:light-dark(#fff,#071433);--faixa:light-dark(#eaf2fb,#0c1e49);
+--ink:light-dark(#0c1a3a,#edf3ff);--fraco:light-dark(#4c5b7c,#a6b7db);--linha:light-dark(#cbd8ea,#25396e);
+--verm:light-dark(#c4182d,#ff7384);--vermbg:light-dark(#fde8ea,#46142a);--amar:light-dark(#8a5200,#ffc65c);--amarbg:light-dark(#fff0cf,#3f3010);
+--cinza:light-dark(#46536e,#c0cbe2);--cinzabg:light-dark(#e6eaf1,#26345b);--ok:light-dark(#0b7a4b,#48d39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button,select,input{min-height:44px;border:1px solid var(--linha);border-radius:8px;background:var(--bg);padding:0 14px}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid #1c9de0;outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.w{max-width:1440px;margin:auto;padding-inline:max(16px,2.2vw)}
+header{background:var(--navy);color:#fff}
+.topo{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding-block:14px}
+.logo{background:#fff;border-radius:8px;padding:6px 10px;height:50px}.logo img{height:38px;display:block}
+h1{font:700 32px/1.05 "Barlow Semi Condensed",Barlow,sans-serif}
+.topo .tit{flex:1 1 240px}.tit p{color:#c3d8f7;font-size:15px}
+.rel{text-align:right;display:flex;align-items:center;gap:14px}
+.rel b{font:700 46px/1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.rel span{font-size:15px;line-height:1.25;text-align:left;color:#c3d8f7}
+.sim{background:#1c9de0;color:#04173a;font-size:15px}
+.sim .w{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-block:6px}
+.sim p{flex:1 1 320px;font-weight:500}
+.sim button{background:#fff;color:#0e2a6b;border:0;min-height:44px;padding:0 12px}.sim button[aria-pressed=true]{background:#0e2a6b;color:#fff}
+nav{border-bottom:1px solid var(--linha)}
+nav .w{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;border-radius:0;background:none;color:var(--fraco);min-height:50px;flex:none;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--azul)}
+main{padding-block:20px 48px}
+h2{font:700 22px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}
+.vivo{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
+.cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}.cab h2{flex:1 1 auto}
+.al{background:var(--faixa);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.al.cedo,.al.naosaiu{background:var(--amarbg)}.al.naochegou{background:var(--vermbg)}.al.semsinal{background:var(--cinzabg)}
+.al.visto{background:var(--faixa)}
+.al .l1{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.tipo{font-weight:700}.cedo .tipo,.naosaiu .tipo{color:var(--amar)}.naochegou .tipo{color:var(--verm)}.semsinal .tipo{color:var(--cinza)}
+.min{margin-left:auto;font:700 26px/1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.pl{font:700 20px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.sub{color:var(--fraco);font-size:14.5px}
+.al p{margin:4px 0}
+.ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ac select{flex:1 1 170px}
+.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .pri{background:#1c9de0;color:#04173a;border-color:#1c9de0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pri{background:#1c9de0;color:#04173a;border-color:#1c9de0}}
+.vazio{padding:28px 16px;background:var(--faixa);border-radius:12px;color:var(--fraco)}
+.vg{border-top:1px solid var(--linha);padding:12px 0 8px}
+.vg>button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:2px 14px;width:100%;align-items:baseline}
+.vg>button:focus-visible{outline:3px solid #1c9de0;outline-offset:3px;border-radius:6px}
+.st{font-weight:600;white-space:nowrap;text-align:right}.st.ok{color:var(--ok)}.st.at{color:var(--amar)}.st.gr{color:var(--verm)}.st.ci{color:var(--cinza)}
+.tr{grid-column:1/-1;position:relative;height:42px;margin:2px 11px 0}
+.tr i{position:absolute;display:block}
+.tr .fio{left:0;right:0;top:14px;height:4px;border-radius:2px;background:var(--linha)}
+.tr .fei{left:0;top:14px;height:4px;border-radius:2px;background:var(--azul)}
+.tr .gap{top:12px;height:8px;background:var(--amar);opacity:.55}.tr .gap.gr{background:var(--verm)}
+.tr .p{width:10px;height:10px;margin-left:-5px;top:11px;border-radius:50%;background:var(--bg);border:2px solid var(--fraco)}
+.tr .p.f{background:var(--azul);border-color:var(--azul)}
+.tr .p.t{border-radius:2px;transform:rotate(45deg);background:#1c9de0;border-color:var(--bg);outline:1.5px solid var(--navy)}
+.tr .dev{width:2px;margin-left:-1px;top:3px;height:26px;background:var(--ink)}
+.tr .cam{width:28px;height:18px;margin-left:-14px;top:7px;color:var(--navy);z-index:1}
+.tr .cam svg{display:block;width:100%;height:100%;fill:light-dark(#0e2a6b,#fff);stroke:var(--bg);stroke-width:1.5;paint-order:stroke}
+.tm{grid-column:1/-1;color:var(--fraco);font-size:14.5px}
+.tr small{position:absolute;top:27px;font-size:13px;color:var(--fraco);white-space:nowrap}
+.tr small:last-of-type{right:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--fraco);font-size:14.5px}
+th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--linha);vertical-align:middle}
+.scroll{overflow-x:auto}.n{text-align:right}
+td input{width:84px;text-align:right}
+.nota{max-width:68ch;color:var(--fraco);margin-bottom:16px}
+.como{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14.5px;color:var(--fraco);margin-bottom:8px}
+.cel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:start}
+.fone{background:#0b1022;border-radius:44px;padding:12px;max-width:340px;margin:0 auto;width:100%;box-shadow:0 14px 34px #0a183d40}
+.telaf{border-radius:33px;overflow:hidden;height:610px;display:flex;flex-direction:column;color:#fff;background:linear-gradient(170deg,#1c9de0,#0e2a6b 62%)}
+.hora{text-align:center;padding:52px 0 26px;font:600 68px/1 "Barlow Semi Condensed",Barlow,sans-serif}
+.hora span{display:block;font:500 16px/1.4 Barlow,sans-serif}
+.push{background:#fffffff0;color:#0c1a3a;border-radius:16px;margin:0 10px 8px;padding:10px 13px;font-size:14.5px;line-height:1.35}
+.push b{display:flex;justify-content:space-between;gap:8px}.push b span{font-weight:400;color:#4c5b7c;flex:none}
+.chat{background:#dfe9f4;color:#0c1a3a}.chat .cb{background:#0e2a6b;color:#fff;padding:26px 16px 12px;font-weight:600}
+.chat .cb span{display:block;font-weight:400;font-size:14px;color:#c3d8f7}
+.msgs{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;gap:8px}
+.msg{background:#fff;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:14.5px;line-height:1.35;max-width:94%}
+.msg b{display:block}.msg span{color:#4c5b7c}
+.msg em{display:block;font-style:normal;text-align:center;color:#0b6096;font-weight:600;border-top:1px solid #d5dfec;margin-top:7px;padding-top:7px}
+.exp h3{font-size:18px;margin:18px 0 4px}.exp p{max-width:60ch}
+@media(max-width:980px){.vivo{grid-template-columns:minmax(0,1fr)}.cel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.exp{grid-column:1/-1}}
+@media(max-width:640px){h1{font-size:27px}.rel b{font-size:38px}.logo{height:42px}.logo img{height:30px}.cel{grid-template-columns:minmax(0,1fr)}
+.vg>button{grid-template-columns:minmax(0,1fr) auto}.vg .ln{grid-column:1/-1;grid-row:2}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--linha)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:8.5em minmax(0,1fr);text-align:left;align-items:center}.stack td::before{content:attr(data-l);color:var(--fraco)}.filtros>*{flex:1 1 140px}}
+</style></head><body>
+<header><div class="w topo">
+  <div class="logo"><img src="@@LOGO@@" alt="Marfer Transportes"></div>
+  <div class="tit"><h1>Alertas de horário</h1><p id="resumo"></p></div>
+  <div class="rel"><b id="hora"></b><span id="quando"></span></div>
+</div></header>
+<div class="sim"><div class="w"><p>Simulação. Linhas, horários e placas vêm das fichas técnicas. Posições e atrasos são inventados. <span id="ritmo"></span></p>
+  <button id="v0">Pausar</button><button id="vr">Tempo real</button><button id="v1" title="Cada segundo vale 1 minuto">Rápido</button><button id="v10" title="Cada segundo vale 10 minutos">Muito rápido</button></div></div>
+<nav><div class="w" role="tablist" id="abas"></div></nav>
+<main class="w">
+<section id="t-vivo" class="vivo">
+  <div><div class="cab"><h2 id="hAl">Alertas</h2><button id="som" aria-pressed="false">Ligar som</button></div><div id="fila" aria-live="polite"></div></div>
+  <div><div class="cab filtros"><h2 id="hVg">Viagens</h2>
+    <input id="busca" type="search" placeholder="Placa, linha ou cidade" aria-label="Buscar viagem">
+    <select id="fuf" aria-label="Estado"><option value="">Todos os estados</option></select>
+    <select id="fsit" aria-label="Situação"><option value="">Todas</option><option value="fora">Fora do horário</option><option value="ok">No horário</option></select></div>
+    <p class="como"><span>Risco vertical: onde o caminhão devia estar agora.</span><span>Trecho colorido: o tamanho do atraso.</span><span>Losango azul: troca de motorista.</span><span>Toque na viagem para ver as paradas.</span></p>
+    <div id="lista"></div></div>
+</section>
+<section id="t-hist" hidden><div class="cab"><h2 id="hHist">Alertas encerrados</h2>
+  <select id="fturno" aria-label="Turno"><option value="atual">Turno atual</option><option value="todos">Últimas 24 horas</option></select></div>
+  <table class="stack"><thead><tr><th>Abriu</th><th>Placa e linha</th><th>Alerta</th><th>Desfecho</th><th>Motivo anotado</th></tr></thead><tbody id="hist"></tbody></table></section>
+<section id="t-tol" hidden><div class="cab"><h2>Tolerância de cada linha, em minutos</h2><button id="padrao">Voltar ao padrão</button></div>
+  <p class="nota">O alerta só abre quando passa desses minutos. Mudou o número, já vale na hora. Rastreador sem posição avisa depois de 15 minutos em todas as linhas.</p>
+  <table class="stack"><thead><tr><th>Linha</th><th>Trajeto</th><th>Saiu antes</th><th>Demorou a sair</th><th>Atrasou a chegada</th></tr></thead><tbody id="tol"></tbody></table></section>
+<section id="t-cel" class="cel" hidden>
+  <div class="fone"><div class="telaf"><div class="hora"><span id="cData"></span><b id="cHora" style="font-weight:600"></b></div><div id="cPush"></div></div></div>
+  <div class="fone"><div class="telaf chat"><div class="cb">Alertas Marfer<span id="cTurno"></span></div><div class="msgs" id="cMsgs"></div></div></div>
+  <div class="exp"><h2>Como chega no celular</h2>
+    <h3>Toca com a tela bloqueada</h3><p>O aviso chega por mensagem no Telegram. Não precisa deixar o navegador aberto.</p>
+    <h3>Só recebe quem está no turno</h3><p>A mensagem vai para o monitor das 7h às 15h, das 15h às 23h ou das 23h às 7h.</p>
+    <h3>Responde pelo próprio celular</h3><p>O botão “Estou vendo” marca o alerta na tela da central.</p>
+    <p class="sub" style="margin-top:18px">As mensagens ao lado são os alertas desta simulação. O envio de verdade ainda não está ligado.</p></div>
+</section>
+</main>
+<script>@@MOTOR@@</script>
+<script>@@TEXTOS@@</script>
+<script>@@SIMULADOR@@</script>
+<script>{
+const FICHAS=@@FICHAS@@;
+const {hm,dur,turno,nomeTurno,PADRAO,DIA}=Motor, {nome,trajeto,base,TIPOS}=Textos, $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+FICHAS.forEach(f=>f.paradas.forEach(p=>p.n=nome(p.n)));
+const MOTIVOS=["Falei com o motorista","Trânsito ou obra","Demora na carga ou descarga","Problema mecânico","Falha do rastreador","Alerta indevido"];
+
+/* tolerâncias por linha, guardadas neste navegador */
+const CH="marfer_alertas_tol_v1";let TOL={};try{TOL=JSON.parse(localStorage.getItem(CH))||{}}catch{}
+const tolDe=l=>({...PADRAO,...TOL[base(l)]});
+const guardar=()=>{try{localStorage.setItem(CH,JSON.stringify(TOL))}catch{}};
+
+/* semana simulada: terça, 22/12, com viagens desde domingo */
+const SEM=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const dias=[0,1,2,3,4].map(d=>({dia0:d*DIA,semana:d}));
+const INICIO=2*DIA+14*60+45,FIM=4*DIA+22*60;
+const C=Motor.criarCentral(v=>tolDe(v.linha));
+C.viagens.push(...Simulador.viagens(FICHAS,dias,Motor.criarViagens,INICIO));
+let agora=0,vel=1,som=false,ctx,aba="vivo",aberta=null;
+function passo(){agora++;for(const v of C.viagens){if(v.fimReal!=null||agora<v.ini-30)continue;const p=v.onde(agora);if(p!==undefined)C.observar(v,{t:agora,ponto:p})}C.avaliar(agora)}
+while(agora<INICIO){passo();for(const a of C.abertos()){const id=agora-a.abertoEm; // o passado já chega tratado
+  if(a.visto==null&&id>=4&&agora<INICIO-20)C.ver(a,agora);if(a.tipo==="cedo"&&id>=35)C.encerrar(a,agora,MOTIVOS[0])}}
+
+const ABAS={vivo:"Ao vivo",hist:"Histórico",tol:"Tolerâncias",cel:"No celular"};
+$("abas").innerHTML=Object.entries(ABAS).map(([k,n])=>`<button role="tab" id="a-${k}" data-aba="${k}">${n}</button>`).join("");
+function abrirAba(k){aba=ABAS[k]?k:"vivo";for(const x in ABAS){$("t-"+x).hidden=x!==aba;$("a-"+x).setAttribute("aria-selected",x===aba)}desenhar()}
+$("abas").onclick=e=>{const k=e.target.dataset.aba;if(k){history.replaceState(null,"","#"+k);abrirAba(k)}};
+addEventListener("hashchange",()=>abrirAba(location.hash.slice(1)));
+
+/* fila de alertas: cada cartão é criado uma vez e só o texto muda */
+const cartoes=new Map();
+function fila(){
+  const l=C.abertos().sort((a,b)=>(a.visto!=null)-(b.visto!=null)||b.min-a.min),novos=l.filter(a=>a.visto==null).length;
+  $("hAl").textContent=novos?`${novos} ${novos>1?"alertas novos":"alerta novo"}`:"Nenhum alerta novo";
+  for(const [id,el] of cartoes)if(!l.some(a=>a.id===id)){el.remove();cartoes.delete(id)}
+  l.forEach((a,i)=>{let el=cartoes.get(a.id);const est=a.visto!=null?"v":"n";
+    if(!el){el=document.createElement("article");el.dataset.id=a.id;cartoes.set(a.id,el)}
+    if(el.dataset.est!==est){el.dataset.est=est;el.className="al "+a.tipo+(est==="v"?" visto":"");
+      el.innerHTML=`<div class="l1"><span class="tipo">${TIPOS[a.tipo]}</span><span class="min"></span></div>
+      <div class="l1"><span class="pl">${esc(a.placa)}</span><span class="sub">${esc(base(a.linha))}, ${esc(trajeto(a.viagem.od))}</span></div><p class="tx"></p><p class="sub ex"></p>
+      <div class="ac">${est==="n"?`<button class="pri" data-ver>Estou vendo</button>`:`<select id="m${a.id}" aria-label="Motivo"><option value="">Qual foi o motivo?</option>${MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select><button data-fim disabled>Encerrar</button>`}</div>`}
+    el.querySelector(".min").textContent=(a.tipo==="cedo"?"-":"")+dur(a.min);el.querySelector(".tx").textContent=a.texto;
+    el.querySelector(".ex").textContent=[a.visto!=null?`Visto às ${hm(a.visto)}`:`Abriu às ${hm(a.abertoEm)}`,turno(a.abertoEm)!==turno(agora)?`veio do turno da ${nomeTurno(a.abertoEm)}`:""].filter(Boolean).join(", ");
+    if($("fila").children[i]!==el&&!el.contains(document.activeElement))$("fila").insertBefore(el,$("fila").children[i]||null)});
+  let z=$("nada");if(!l.length&&!z)$("fila").insertAdjacentHTML("beforeend",`<p class="vazio" id="nada">Todas as viagens estão dentro da tolerância.</p>`);else if(l.length)z?.remove();
+}
+$("fila").onclick=e=>{const el=e.target.closest("article"),a=el&&C.alertas[el.dataset.id-1];if(!a)return;
+  if("ver" in e.target.dataset)C.ver(a,agora);else if("fim" in e.target.dataset)C.encerrar(a,agora,el.querySelector("select").value);else return;e.target.blur();desenhar()};
+$("fila").onchange=e=>{e.target.nextElementSibling.disabled=!e.target.value};
+
+/* viagens em andamento */
+const linhas=new Map();
+const CAM=`<svg viewBox="0 0 28 18"><path d="M1 2h16v11H1zM18 5h5l4 4v4h-9z"/><circle cx="6" cy="14" r="3"/><circle cx="22" cy="14" r="3"/></svg>`;
+const espera=v=>v.fimReal==null&&!v.i&&agora<=v.paradas[0].p&&(v.dentro||v.anterior?.fimReal!=null);
+/* parada de uma hora ou mais no meio da viagem: caminhão parado, não atrasado */
+const parado=v=>{const p=v.paradas[v.i];return v.fimReal==null&&v.i>0&&v.i<v.paradas.length-1&&p.p-p.c>=60&&(v.dentro||v.descanso)&&agora<=p.p?p:null};
+const cidade=n=>n.replace(/^\S+ /,"");
+function textoTroca(v){const l=v.trocas.map(x=>`${hm(x.t)} ${x.ponto?"em "+cidade(x.ponto):"na estrada"}`);
+  if(v.proxima)l.push(`${hm(v.fim)} em ${cidade(v.paradas[v.paradas.length-1].n)}, e a placa sai de novo às ${hm(v.proxima.paradas[0].p)}`);
+  return l.length?(l.length>1?"Trocas":"Troca")+" de motorista: "+l.join("; ")+".":""}
+function situacao(v){if(v.perdida)return{k:"ci",t:"Sem confirmação de chegada",d:0};
+  const a=C.abertos().find(a=>a.viagem===v),d=Math.round(C.desvio(v,agora));
+  if(a?.tipo==="semsinal")return{k:"ci",t:"Sem sinal há "+dur(a.min),fora:1,d};
+  if(a?.tipo==="cedo")return{k:"at",t:"Saiu "+dur(a.min)+" antes",fora:1,d:0};
+  if(a)return{k:"gr",t:dur(d)+" de atraso",fora:1,d};
+  if(d>tolDe(v.linha).saida)return{k:"at",t:dur(d)+" de atraso",fora:1,d};
+  if(espera(v))return{k:"ci",t:`${v.anterior?"Parado, sai":"Sai"} às ${hm(v.paradas[0].p)}`,d:0,esp:1};
+  const p=parado(v);if(p)return{k:"ci",t:`Parado em ${cidade(p.n)}, sai às ${hm(p.p)}`,d:0,esp:1};
+  return{k:"ok",t:"No horário",d:0}}
+function detalhe(v){return `<div class="scroll"><table><thead><tr><th>Parada</th><th>Chega</th><th>Chegou</th><th>Sai</th><th>Saiu</th></tr></thead><tbody>`+
+  v.paradas.map((p,i)=>`<tr><td>${esc(p.n)}${p.volta!=null?` <span class="sub">(descanso, volta às ${hm(p.volta)})</span>`:""}${p.troca||i&&i===v.paradas.length-1&&v.proxima?` <span class="sub">troca de motorista</span>`:""}</td><td>${hm(p.c)}</td><td>${v.real[i].c!=null?hm(v.real[i].c):v.real[i].pulou?"não parou":""}</td><td>${hm(p.p)}</td><td>${v.real[i].p!=null?hm(v.real[i].p):""}</td></tr>`).join("")+"</tbody></table></div>"+(Motor.fuso(v.linha)?`<p class="sub">Tudo na hora de Brasília. Na ficha de MT está 1 hora a menos.</p>`:"")}
+function lista(){
+  const q=$("busca").value.trim().toLowerCase(),uf=$("fuf").value,sit=$("fsit").value;
+  const todas=C.viagens.filter(v=>(agora>=v.ini-15||v.anterior?.fimReal!=null)&&!(v.anterior&&v.anterior.fimReal==null)&&(v.fimReal==null||!v.proxima&&agora-v.fimReal<20)&&agora<v.fim+600).map(v=>({v,s:situacao(v)}));
+  const l=todas.filter(({v,s})=>(!uf||v.uf===uf)&&(!sit||(sit==="fora")===!!s.fora)&&(!q||(v.placa+" "+base(v.linha)+" "+v.od+" "+v.paradas.map(p=>p.n).join(" ")).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.s.fora||0)-(a.s.fora||0)||b.s.d-a.s.d||a.v.fim-b.v.fim);
+  const fora=todas.filter(x=>x.s.fora).length,par=todas.filter(x=>x.s.esp).length;
+  $("resumo").textContent=`${todas.length-par} viagens rodando, ${par} esperando a hora de sair, ${fora} fora do horário`;
+  $("hVg").textContent=l.length===todas.length?"Viagens":`${l.length} de ${todas.length} viagens`;
+  for(const [id,el] of linhas)if(!l.some(x=>x.v.id===id)){el.remove();linhas.delete(id)}
+  l.forEach(({v,s},i)=>{let el=linhas.get(v.id);const S0=v.paradas[0].p,T=v.fim-S0,pc=t=>Math.max(0,Math.min(100,(t-S0)/T*100));
+    if(!el){el=document.createElement("article");el.className="vg";el.dataset.id=v.id;linhas.set(v.id,el);
+      el.innerHTML=`<button aria-expanded="false"><span class="pl">${esc(v.placa)}</span><span class="ln">${esc(trajeto(v.od))} <span class="sub">${esc(base(v.linha))}, ${esc(v.empresa)}${v.partes>1?`, viagem ${v.parte} de ${v.partes}`:""}</span></span><span class="st"></span>
+      <span class="tr"><i class="fio"></i><i class="fei"></i><i class="gap"></i>${v.paradas.map((p,k)=>`<i class="p ${p.troca||v.proxima&&k===v.paradas.length-1?"t":""}" style="left:${pc(p.c)}%"></i>`).join("")}${v.trocas.filter(x=>!x.ponto).map(x=>`<i class="p t x" style="left:${pc(x.t)}%"></i>`).join("")}<i class="dev"></i><i class="cam">${CAM}</i><small>sai ${hm(S0)}</small><small>chega ${hm(v.fim)}</small></span>${textoTroca(v)?`<span class="tm">${esc(textoTroca(v))}</span>`:""}</button><div class="det" hidden></div>`}
+    const st=el.querySelector(".st");st.className="st "+s.k;st.textContent=v.fimReal!=null&&!v.perdida?"Concluída":s.t;
+    const dev=pc(agora);let pos=v.fimReal!=null?100:v.dentro?Math.min(dev,pc(v.paradas[v.i].p)):pc(agora-Math.max(0,s.d));
+    if(!v.dentro&&v.fimReal==null&&v.i)pos=Math.min(Math.max(pos,pc(v.paradas[v.i-1].p)),pc(v.paradas[v.i].c)-(agora>v.paradas[v.i].c?3:.5)); // atrasado para antes do ponto
+    if(v.fimReal==null&&!v.i&&!v.dentro)pos=0;
+    const g=el.querySelector(".gap");el.querySelector(".fei").style.width=pos+"%";el.querySelector(".cam").style.left=pos+"%";el.querySelector(".dev").style.left=dev+"%";
+    g.style.left=pos+"%";g.style.width=(s.fora?Math.max(0,dev-pos):0)+"%";g.className="gap "+s.k;
+    el.querySelectorAll(".p:not(.x)").forEach((p,k)=>p.classList.toggle("f",k<v.i||k===v.i&&v.real[k].c!=null));
+    const ab=aberta===v.id,d=el.querySelector(".det");d.hidden=!ab;el.firstElementChild.setAttribute("aria-expanded",ab);if(ab){const h=detalhe(v);if(d.h!==h)d.innerHTML=d.h=h}
+    if($("lista").children[i]!==el)$("lista").insertBefore(el,$("lista").children[i]||null)});
+  let z=$("semvg");if(!l.length&&!z)$("lista").insertAdjacentHTML("beforeend",`<p class="vazio" id="semvg">Nenhuma viagem com esse filtro.</p>`);else if(l.length)z?.remove();
+}
+$("lista").onclick=e=>{const b=e.target.closest(".vg>button");if(b){const id=b.parentNode.dataset.id;aberta=aberta===id?null:id;lista()}};
+$("fuf").insertAdjacentHTML("beforeend",[...new Set(FICHAS.map(f=>f.uf))].sort().map(u=>`<option>${u}</option>`).join(""));
+for(const i of ["busca","fuf","fsit"])$(i).oninput=lista;
+
+function historico(){const at=$("fturno").value==="atual",l=C.alertas.filter(a=>a.fim!=null&&(at?turno(a.fim)===turno(agora):agora-a.fim<DIA)).reverse();
+  $("hHist").textContent=`${l.length} alertas encerrados ${at?"no turno da "+nomeTurno(agora):"nas últimas 24 horas"}`;
+  $("hist").innerHTML=l.map(a=>`<tr><td data-l="Abriu">${hm(a.abertoEm)}</td><td data-l="Placa e linha"><span><b class="pl">${esc(a.placa)}</b> <span class="sub">${esc(base(a.linha))}</span></span></td><td data-l="Alerta"><span><b>${TIPOS[a.tipo]}</b>, ${esc(a.ponto)}</span></td><td data-l="Desfecho">${esc(a.desfecho)}</td><td data-l="Motivo">${a.motivo?esc(a.motivo):`<span class="sub">${a.visto!=null?"visto às "+hm(a.visto):"ninguém marcou que viu"}</span>`}</td></tr>`).join("")}
+$("fturno").onchange=historico;
+
+const LB=[...new Map(FICHAS.map(f=>[base(f.linha),f])).entries()].sort((a,b)=>a[0]<b[0]?-1:1);
+function tolerancias(){$("tol").innerHTML=LB.map(([b,f])=>{const t=tolDe(f.linha);return `<tr><td data-l="Linha"><b>${esc(b)}</b></td><td data-l="Trajeto">${esc(trajeto(f.od))}</td>`+
+  [["cedo","Saiu antes"],["saida","Demorou a sair"],["chegada","Atrasou a chegada"]].map(([k,n])=>`<td data-l="${n}"><input type="number" min="0" max="240" id="${esc(b.replace(" ",""))}-${k}" data-b="${esc(b)}" data-k="${k}" value="${t[k]}" aria-label="${n}, ${esc(b)}"></td>`).join("")+"</tr>"}).join("")}
+$("tol").onchange=e=>{const {b,k}=e.target.dataset,n=Math.max(0,Math.min(240,Math.round(+e.target.value||0)));e.target.value=n;(TOL[b]??={})[k]=n;guardar()};
+$("padrao").onclick=()=>{TOL={};guardar();tolerancias()};tolerancias();
+
+function celular(){const l=C.alertas.filter(a=>a.abertoEm<=agora).slice(-4);
+  $("cHora").textContent=hm(agora);$("cData").textContent=dataTxt();$("cTurno").textContent="turno da "+nomeTurno(agora);
+  const tit=a=>`${TIPOS[a.tipo]}: ${esc(a.placa)}`;
+  $("cPush").innerHTML=l.slice(-3).reverse().map(a=>`<div class="push"><b>${tit(a)}<span>${hm(a.abertoEm)}</span></b>${esc(a.texto)}</div>`).join("");
+  $("cMsgs").innerHTML=l.slice(-3).map(a=>`<div class="msg"><b>${tit(a)}</b>${esc(a.texto)} <span>${esc(base(a.linha))}, ${hm(a.abertoEm)}</span><em>${a.visto!=null?"Visto às "+hm(a.visto):a.fim!=null?"Resolvido":"Estou vendo"}</em></div>`).join("")}
+
+const dataTxt=()=>{const d=Math.floor(agora/DIA);return `${SEM[d%7]}, ${20+d} de dezembro`};
+let ultimoId=C.alertas.length;
+function bip(){if(!som||!ctx)return;[0,.22].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+d;o.frequency.value=d?1175:880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.21)})}
+$("som").onclick=()=>{som=!som;if(som){ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();bip()}$("som").textContent=som?"Desligar som":"Ligar som";$("som").setAttribute("aria-pressed",som)};
+function desenhar(){
+  $("hora").textContent=hm(agora);$("quando").innerHTML=`${dataTxt()}<br>turno da ${nomeTurno(agora)}`;
+  if(C.alertas.length>ultimoId){ultimoId=C.alertas.length;bip()}
+  fila();lista();if(aba==="hist")historico();if(aba==="cel")celular();
+  const n=C.abertos().filter(a=>a.visto==null).length;document.title=(n?`(${n}) `:"")+"Alertas de horário"}
+/* passos de 1 minuto por segundo de relógio; em tempo real, 1 a cada 60 s */
+const RITMO={v0:[0,"Relógio parado."],vr:[1/60,"Relógio em tempo real."],v1:[1,"Acelerado: cada segundo vale 1 minuto."],v10:[10,"Acelerado: cada segundo vale 10 minutos."]};
+let acum=0,antes=performance.now();
+function velocidade(id){vel=RITMO[id][0];acum=0;antes=performance.now();$("ritmo").textContent=RITMO[id][1];for(const k in RITMO)$(k).setAttribute("aria-pressed",k===id)}
+for(const k in RITMO)$(k).onclick=()=>velocidade(k);
+setInterval(()=>{const t=performance.now();acum+=(t-antes)/1000*vel;antes=t;let n=Math.min(Math.floor(acum+1e-6),600);if(n<1)return;acum-=n;while(n--&&agora<FIM)passo();desenhar()},1000);
+velocidade("vr");abrirAba(location.hash.slice(1));
+}</script></body></html>

@@ -1,0 +1,22 @@
+﻿ALERTAS DE HORÁRIO NO TELEGRAM (TESTE)
+
+As posições dos caminhões ainda são inventadas. Toda mensagem sai com TESTE na frente.
+
+ANTES
+1. No Telegram, abra o @BotFather (com selo azul), mande /newbot e escolha o nome.
+2. Guarde o token que ele der. Não mande para ninguém.
+3. Crie o grupo e coloque o robô e os monitores.
+
+NO COMPUTADOR
+1. Instale o Node em https://nodejs.org (versão LTS, avançando tudo).
+2. Extraia esta pasta inteira. Não rode de dentro do zip.
+3. Abra 1-configurar, cole o token e siga o que aparecer.
+4. Abra 2-ligar e deixe a janela aberta.
+
+PARA NÃO PARAR
+- Desligue a suspensão automática do Windows (Configurações, Sistema, Energia).
+- Ligue o robô em um computador só.
+- A cada troca de turno (7h, 15h e 23h) ele manda "Estou funcionando".
+  Se essa mensagem não chegar, ele caiu.
+
+O token e as placas ficam na pasta "dados". Não compartilhe essa pasta.
