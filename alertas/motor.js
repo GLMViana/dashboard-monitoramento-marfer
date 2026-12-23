@@ -38,8 +38,13 @@ var Motor = (() => {
     return out;
   }
 
+  /* A ficha de MT vem na hora de lá, 1 hora a menos que Brasília. Daqui em
+     diante tudo corre na hora de Brasília, que é a do monitoramento. */
+  const fuso = linha => /^LTR-MT-/.test(linha) ? 60 : 0;
+
   /* Uma ficha vira uma ou mais viagens, ligadas entre si por anterior e proxima. */
   function criarViagens(ficha, dia0, placa) {
+    dia0 += fuso(ficha.linha);
     const grupos = [];
     for (const p of montar(ficha, dia0)) p.nova || !grupos.length ? grupos.push([p]) : grupos[grupos.length - 1].push(p);
     const vs = grupos.map((g, k) => criarViagem(ficha, dia0, placa, g, k, grupos.length));
@@ -170,6 +175,6 @@ var Motor = (() => {
       encerrar(a, t, motivo) { a.motivo = motivo; fechar(a, t, "Encerrado pelo monitor"); }
     };
   }
-  return { criarCentral, criarViagens, montar, hm, dur, turno, nomeTurno, PADRAO, DIA };
+  return { criarCentral, criarViagens, montar, fuso, hm, dur, turno, nomeTurno, PADRAO, DIA };
 })();
 if (typeof module !== "undefined") module.exports = Motor;

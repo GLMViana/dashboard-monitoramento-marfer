@@ -108,3 +108,10 @@ test("troca meia hora depois da saída da ficha conta na parada longa", () => {
   const v = M.criarViagens(f, 0, "AAA0A00")[1];
   eq.deepEqual(v.trocas, [{ t: h("17:50"), ponto: "PONTO b" }]); eq.equal(v.paradas[1].troca, true);
 });
+test("ficha de MT soma 1 hora, inclusive na virada do dia e na troca de motorista", () => {
+  const f = ficha([["a", "23:00", "23:30"], ["b", "02:00", "02:20"], ["c", "05:00", "05:10"]]);
+  f.trocas = [24 * 60 + h("02:10")];
+  const [rs] = M.criarViagens({ ...f, linha: "LTR-RS-1" }, 0, "AAA0A00"), [mt] = M.criarViagens({ ...f, linha: "LTR-MT-1" }, 0, "AAA0A00");
+  eq.equal(M.hm(mt.paradas[0].p), "00:30"); eq.equal(M.hm(mt.fim), "06:00"); eq.equal(M.hm(mt.trocas[0].t), "03:10");
+  eq.deepEqual(mt.paradas.map((p, i) => p.p - rs.paradas[i].p), [60, 60, 60]); eq.equal(mt.trocas[0].ponto, "PONTO b");
+});

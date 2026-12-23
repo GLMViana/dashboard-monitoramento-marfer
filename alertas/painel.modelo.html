@@ -207,7 +207,7 @@ function situacao(v){const a=C.abertos().find(a=>a.viagem===v),d=Math.round(C.de
   const p=parado(v);if(p)return{k:"ci",t:`Parado em ${cidade(p.n)}, sai às ${hm(p.p)}`,d:0,esp:1};
   return{k:"ok",t:"No horário",d:0}}
 function detalhe(v){return `<div class="scroll"><table><thead><tr><th>Parada</th><th>Chega</th><th>Chegou</th><th>Sai</th><th>Saiu</th></tr></thead><tbody>`+
-  v.paradas.map((p,i)=>`<tr><td>${esc(p.n)}${p.volta!=null?` <span class="sub">(descanso, volta às ${hm(p.volta)})</span>`:""}${p.troca||i&&i===v.paradas.length-1&&v.proxima?` <span class="sub">troca de motorista</span>`:""}</td><td>${hm(p.c)}</td><td>${v.real[i].c!=null?hm(v.real[i].c):v.real[i].pulou?"não parou":""}</td><td>${hm(p.p)}</td><td>${v.real[i].p!=null?hm(v.real[i].p):""}</td></tr>`).join("")+"</tbody></table></div>"}
+  v.paradas.map((p,i)=>`<tr><td>${esc(p.n)}${p.volta!=null?` <span class="sub">(descanso, volta às ${hm(p.volta)})</span>`:""}${p.troca||i&&i===v.paradas.length-1&&v.proxima?` <span class="sub">troca de motorista</span>`:""}</td><td>${hm(p.c)}</td><td>${v.real[i].c!=null?hm(v.real[i].c):v.real[i].pulou?"não parou":""}</td><td>${hm(p.p)}</td><td>${v.real[i].p!=null?hm(v.real[i].p):""}</td></tr>`).join("")+"</tbody></table></div>"+(Motor.fuso(v.linha)?`<p class="sub">Tudo na hora de Brasília. Na ficha de MT está 1 hora a menos.</p>`:"")}
 function lista(){
   const q=$("busca").value.trim().toLowerCase(),uf=$("fuf").value,sit=$("fsit").value;
   const todas=C.viagens.filter(v=>(agora>=v.ini-15||v.anterior?.fimReal!=null)&&!(v.anterior&&v.anterior.fimReal==null)&&(v.fimReal==null||!v.proxima&&agora-v.fimReal<20)&&agora<v.fim+600).map(v=>({v,s:situacao(v)}));
