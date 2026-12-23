@@ -151,7 +151,7 @@ const guardar=()=>{try{localStorage.setItem(CH,JSON.stringify(TOL))}catch{}};
 /* semana simulada: terça, 22/12, com viagens desde domingo */
 const SEM=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const dias=[0,1,2,3,4].map(d=>({dia0:d*DIA,semana:d}));
-const INICIO=2*DIA+14*60+38,FIM=4*DIA+22*60;
+const INICIO=2*DIA+14*60+45,FIM=4*DIA+22*60;
 const C=Motor.criarCentral(v=>tolDe(v.linha));
 C.viagens.push(...Simulador.viagens(FICHAS,dias,Motor.criarViagem,INICIO));
 let agora=0,vel=1,som=false,ctx,aba="vivo",aberta=null;
