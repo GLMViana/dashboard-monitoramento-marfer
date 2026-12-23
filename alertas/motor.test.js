@@ -103,3 +103,8 @@ test("com um motorista só na escala, a parada na base é descanso", () => {
   const vs = M.criarViagens(f, 0, "AAA0A00");
   eq.equal(vs.length, 1); eq.equal(M.hm(vs[0].fim), "21:00"); eq.equal(vs[0].paradas[2].volta, h("11:00"));
 });
+test("troca meia hora depois da saída da ficha conta na parada longa", () => {
+  const f = bate(); f.trocas = [h("17:50")];
+  const v = M.criarViagens(f, 0, "AAA0A00")[1];
+  eq.deepEqual(v.trocas, [{ t: h("17:50"), ponto: "PONTO b" }]); eq.equal(v.paradas[1].troca, true);
+});

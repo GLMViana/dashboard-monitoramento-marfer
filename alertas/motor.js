@@ -50,7 +50,9 @@ var Motor = (() => {
     // trocas de motorista dentro desta viagem, em parada ou na estrada
     const fim = paradas[paradas.length - 1], trocas = [];
     for (const m of ficha.trocas || []) {
-      const t = dia0 + m, p = paradas.find((p, i) => i && t >= p.c - 10 && t <= p.p + 10);
+      const t = dia0 + m, folga = p => p.volta != null ? 35 : 10,
+        // ficha e escala divergem até meia hora na parada longa
+        p = paradas.find((p, i) => i && t >= p.c - folga(p) && t <= p.p + folga(p));
       if (p) p.troca = true;
       if (t > paradas[0].p + 10 && t < fim.c - 10) trocas.push({ t, ponto: p ? p.n : null });
     }
