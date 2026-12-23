@@ -1,11 +1,10 @@
 /* Motor de alertas de horário. Não sabe nada de tela nem de rastreador:
    recebe a ficha, recebe observações (em que ponto a placa está agora) e
-   devolve alertas. Tempo sempre em minutos, no horário de Brasília. */
+   devolve alertas. Tempo sempre em minutos, no horário de Brasília. As fichas
+   já vêm nesse horário em todos os estados, Mato Grosso incluído. */
 var Motor = (() => {
   const DIA = 1440;
   const PADRAO = { cedo: 5, saida: 10, chegada: 15, sinal: 15 };
-  // As fichas trazem hora local. Mato Grosso fica 1h atrás de Brasília.
-  const FUSO = { MT: 60 };
   const TURNOS = [["manhã", 420, 900], ["tarde", 900, 1380], ["noite", 1380, 1860]];
 
   const hm = t => {
@@ -21,9 +20,9 @@ var Motor = (() => {
      Quando a ficha repete o ponto é porque tem descanso no meio: o caminhão
      pode sair e voltar, então só vale a hora de voltar e a saída final. */
   function montar(ficha, dia0) {
-    const fuso = FUSO[ficha.uf] || 0, out = [];
+    const out = [];
     // o dia da ficha é o da partida: chegada 23:40 com saída 00:10 começa na véspera
-    let ant = ficha.paradas[0].c, base = dia0 + fuso - (ficha.paradas[0].p < ant ? DIA : 0);
+    let ant = ficha.paradas[0].c, base = dia0 - (ficha.paradas[0].p < ant ? DIA : 0);
     const corrido = h => { if (h < ant) base += DIA; ant = h; return base + h; };
     for (const p of ficha.paradas) {
       const c = corrido(p.c), s = corrido(p.p), u = out[out.length - 1];

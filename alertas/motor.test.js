@@ -59,8 +59,8 @@ test("viagem que vira o dia", () => {
   const q = M.montar(ficha([["a", "23:40", "00:10"], ["b", "02:00", "02:10"]]), 1440);
   eq.deepEqual([q[0].c, q[0].p, q[1].c], [h("23:40"), 1440 + 10, 1440 + 120]);
 });
-test("Mato Grosso é convertido para o horário de Brasília", () =>
-  eq.equal(M.montar(ficha(ABC, "MT"), 0)[0].c, h("11:00")));
+test("ficha de Mato Grosso já está no horário de Brasília, sem conversão", () =>
+  eq.equal(M.montar(ficha(ABC, "MT"), 0)[0].c, h("10:00")));
 test("parada pulada não trava a viagem", () => {
   const r = rodar(ficha(ABC), h("14:20"), agenda([["a", "09:50", "10:30"], ["c", "14:00", "14:20"]]));
   eq.equal(r.v.fimReal, h("14:00")); eq.equal(r.v.real[1].pulou, true);
