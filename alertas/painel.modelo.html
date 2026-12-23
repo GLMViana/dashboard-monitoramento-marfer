@@ -100,8 +100,8 @@ td input{width:84px;text-align:right}
   <div class="tit"><h1>Alertas de horário</h1><p id="resumo"></p></div>
   <div class="rel"><b id="hora"></b><span id="quando"></span></div>
 </div></header>
-<div class="sim"><div class="w"><p>Simulação. Linhas, horários e placas vêm das fichas técnicas. Posições e atrasos são inventados.</p>
-  <button id="v0">Pausar</button><button id="v1">1 min/s</button><button id="v10">10 min/s</button></div></div>
+<div class="sim"><div class="w"><p>Simulação. Linhas, horários e placas vêm das fichas técnicas. Posições e atrasos são inventados. <span id="ritmo"></span></p>
+  <button id="v0">Pausar</button><button id="vr">Tempo real</button><button id="v1" title="Cada segundo vale 1 minuto">Rápido</button><button id="v10" title="Cada segundo vale 10 minutos">Muito rápido</button></div></div>
 <nav><div class="w" role="tablist" id="abas"></div></nav>
 <main class="w">
 <section id="t-vivo" class="vivo">
@@ -251,8 +251,11 @@ function desenhar(){
   if(C.alertas.length>ultimoId){ultimoId=C.alertas.length;bip()}
   fila();lista();if(aba==="hist")historico();if(aba==="cel")celular();
   const n=C.abertos().filter(a=>a.visto==null).length;document.title=(n?`(${n}) `:"")+"Alertas de horário"}
-function velocidade(n){vel=n;for(const k of [0,1,10])$("v"+k).setAttribute("aria-pressed",k===n)}
-for(const k of [0,1,10])$("v"+k).onclick=()=>velocidade(k);
-setInterval(()=>{if(!vel)return;for(let i=0;i<vel&&agora<FIM;i++)passo();desenhar()},1000);
-velocidade(1);abrirAba(location.hash.slice(1));
+/* passos de 1 minuto por segundo de relógio; em tempo real, 1 a cada 60 s */
+const RITMO={v0:[0,"Relógio parado."],vr:[1/60,"Relógio em tempo real."],v1:[1,"Acelerado: cada segundo vale 1 minuto."],v10:[10,"Acelerado: cada segundo vale 10 minutos."]};
+let acum=0,antes=performance.now();
+function velocidade(id){vel=RITMO[id][0];acum=0;antes=performance.now();$("ritmo").textContent=RITMO[id][1];for(const k in RITMO)$(k).setAttribute("aria-pressed",k===id)}
+for(const k in RITMO)$(k).onclick=()=>velocidade(k);
+setInterval(()=>{const t=performance.now();acum+=(t-antes)/1000*vel;antes=t;let n=Math.min(Math.floor(acum+1e-6),600);if(n<1)return;acum-=n;while(n--&&agora<FIM)passo();desenhar()},1000);
+velocidade("vr");abrirAba(location.hash.slice(1));
 }</script></body></html>
