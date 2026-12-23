@@ -64,9 +64,11 @@ h2{font:700 22px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}
 .tr .gap{top:12px;height:8px;background:var(--amar);opacity:.55}.tr .gap.gr{background:var(--verm)}
 .tr .p{width:10px;height:10px;margin-left:-5px;top:11px;border-radius:50%;background:var(--bg);border:2px solid var(--fraco)}
 .tr .p.f{background:var(--azul);border-color:var(--azul)}
+.tr .p.t{border-radius:2px;transform:rotate(45deg);background:#1c9de0;border-color:var(--bg);outline:1.5px solid var(--navy)}
 .tr .dev{width:2px;margin-left:-1px;top:3px;height:26px;background:var(--ink)}
 .tr .cam{width:28px;height:18px;margin-left:-14px;top:7px;color:var(--navy);z-index:1}
 .tr .cam svg{display:block;width:100%;height:100%;fill:light-dark(#0e2a6b,#fff);stroke:var(--bg);stroke-width:1.5;paint-order:stroke}
+.tm{grid-column:1/-1;color:var(--fraco);font-size:14.5px}
 .tr small{position:absolute;top:27px;font-size:13px;color:var(--fraco);white-space:nowrap}
 .tr small:last-of-type{right:0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -110,7 +112,7 @@ td input{width:84px;text-align:right}
     <input id="busca" type="search" placeholder="Placa, linha ou cidade" aria-label="Buscar viagem">
     <select id="fuf" aria-label="Estado"><option value="">Todos os estados</option></select>
     <select id="fsit" aria-label="Situação"><option value="">Todas</option><option value="fora">Fora do horário</option><option value="ok">No horário</option></select></div>
-    <p class="como"><span>Risco vertical: onde o caminhão devia estar agora.</span><span>Trecho colorido: o tamanho do atraso.</span><span>Toque na viagem para ver as paradas.</span></p>
+    <p class="como"><span>Risco vertical: onde o caminhão devia estar agora.</span><span>Trecho colorido: o tamanho do atraso.</span><span>Losango azul: troca de motorista.</span><span>Toque na viagem para ver as paradas.</span></p>
     <div id="lista"></div></div>
 </section>
 <section id="t-hist" hidden><div class="cab"><h2 id="hHist">Alertas encerrados</h2>
@@ -153,7 +155,7 @@ const SEM=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira
 const dias=[0,1,2,3,4].map(d=>({dia0:d*DIA,semana:d}));
 const INICIO=2*DIA+14*60+45,FIM=4*DIA+22*60;
 const C=Motor.criarCentral(v=>tolDe(v.linha));
-C.viagens.push(...Simulador.viagens(FICHAS,dias,Motor.criarViagem,INICIO));
+C.viagens.push(...Simulador.viagens(FICHAS,dias,Motor.criarViagens,INICIO));
 let agora=0,vel=1,som=false,ctx,aba="vivo",aberta=null;
 function passo(){agora++;for(const v of C.viagens){if(v.fimReal!=null||agora<v.ini-30)continue;const p=v.onde(agora);if(p!==undefined)C.observar(v,{t:agora,ponto:p})}C.avaliar(agora)}
 while(agora<INICIO){passo();for(const a of C.abertos()){const id=agora-a.abertoEm; // o passado já chega tratado
@@ -189,34 +191,40 @@ $("fila").onchange=e=>{e.target.nextElementSibling.disabled=!e.target.value};
 /* viagens em andamento */
 const linhas=new Map();
 const CAM=`<svg viewBox="0 0 28 18"><path d="M1 2h16v11H1zM18 5h5l4 4v4h-9z"/><circle cx="6" cy="14" r="3"/><circle cx="22" cy="14" r="3"/></svg>`;
+const espera=v=>v.fimReal==null&&!v.i&&agora<=v.paradas[0].p&&(v.dentro||v.anterior?.fimReal!=null);
+const cidade=n=>n.replace(/^\S+ /,"");
+function textoTroca(v){const l=v.trocas.map(x=>`${hm(x.t)} ${x.ponto?"em "+cidade(x.ponto):"na estrada"}`);
+  if(v.proxima)l.push(`${hm(v.fim)} em ${cidade(v.paradas[v.paradas.length-1].n)}, e a placa sai de novo às ${hm(v.proxima.paradas[0].p)}`);
+  return l.length?(l.length>1?"Trocas":"Troca")+" de motorista: "+l.join("; ")+".":""}
 function situacao(v){const a=C.abertos().find(a=>a.viagem===v),d=Math.round(C.desvio(v,agora));
   if(a?.tipo==="semsinal")return{k:"ci",t:"Sem sinal há "+dur(a.min),fora:1,d};
   if(a?.tipo==="cedo")return{k:"at",t:"Saiu "+dur(a.min)+" antes",fora:1,d:0};
   if(a)return{k:"gr",t:dur(d)+" de atraso",fora:1,d};
   if(d>tolDe(v.linha).saida)return{k:"at",t:dur(d)+" de atraso",fora:1,d};
+  if(espera(v))return{k:"ci",t:`${v.anterior?"Parado, sai":"Sai"} às ${hm(v.paradas[0].p)}`,d:0,esp:1};
   return{k:"ok",t:"No horário",d:0}}
 function detalhe(v){return `<div class="scroll"><table><thead><tr><th>Parada</th><th>Chega</th><th>Chegou</th><th>Sai</th><th>Saiu</th></tr></thead><tbody>`+
-  v.paradas.map((p,i)=>`<tr><td>${esc(p.n)}${p.volta!=null?` <span class="sub">(descanso, volta às ${hm(p.volta)})</span>`:""}</td><td>${hm(p.c)}</td><td>${v.real[i].c!=null?hm(v.real[i].c):v.real[i].pulou?"não parou":""}</td><td>${hm(p.p)}</td><td>${v.real[i].p!=null?hm(v.real[i].p):""}</td></tr>`).join("")+"</tbody></table></div>"}
+  v.paradas.map((p,i)=>`<tr><td>${esc(p.n)}${p.volta!=null?` <span class="sub">(descanso, volta às ${hm(p.volta)})</span>`:""}${p.troca||i&&i===v.paradas.length-1&&v.proxima?` <span class="sub">troca de motorista</span>`:""}</td><td>${hm(p.c)}</td><td>${v.real[i].c!=null?hm(v.real[i].c):v.real[i].pulou?"não parou":""}</td><td>${hm(p.p)}</td><td>${v.real[i].p!=null?hm(v.real[i].p):""}</td></tr>`).join("")+"</tbody></table></div>"}
 function lista(){
   const q=$("busca").value.trim().toLowerCase(),uf=$("fuf").value,sit=$("fsit").value;
-  const todas=C.viagens.filter(v=>agora>=v.ini-15&&(v.fimReal==null||agora-v.fimReal<20)&&agora<v.fim+600).map(v=>({v,s:situacao(v)}));
+  const todas=C.viagens.filter(v=>(agora>=v.ini-15||v.anterior?.fimReal!=null)&&!(v.anterior&&v.anterior.fimReal==null)&&(v.fimReal==null||!v.proxima&&agora-v.fimReal<20)&&agora<v.fim+600).map(v=>({v,s:situacao(v)}));
   const l=todas.filter(({v,s})=>(!uf||v.uf===uf)&&(!sit||(sit==="fora")===!!s.fora)&&(!q||(v.placa+" "+base(v.linha)+" "+v.od+" "+v.paradas.map(p=>p.n).join(" ")).toLowerCase().includes(q)))
     .sort((a,b)=>(b.s.fora||0)-(a.s.fora||0)||b.s.d-a.s.d||a.v.fim-b.v.fim);
-  const fora=todas.filter(x=>x.s.fora).length;
-  $("resumo").textContent=`${todas.length} viagens em andamento, ${fora} fora do horário`;
-  $("hVg").textContent=l.length===todas.length?"Viagens em andamento":`${l.length} de ${todas.length} viagens`;
+  const fora=todas.filter(x=>x.s.fora).length,par=todas.filter(x=>x.s.esp).length;
+  $("resumo").textContent=`${todas.length-par} viagens rodando, ${par} esperando a hora de sair, ${fora} fora do horário`;
+  $("hVg").textContent=l.length===todas.length?"Viagens":`${l.length} de ${todas.length} viagens`;
   for(const [id,el] of linhas)if(!l.some(x=>x.v.id===id)){el.remove();linhas.delete(id)}
-  l.forEach(({v,s},i)=>{let el=linhas.get(v.id);const T=v.fim-v.ini,pc=t=>Math.max(0,Math.min(100,(t-v.ini)/T*100));
+  l.forEach(({v,s},i)=>{let el=linhas.get(v.id);const S0=v.paradas[0].p,T=v.fim-S0,pc=t=>Math.max(0,Math.min(100,(t-S0)/T*100));
     if(!el){el=document.createElement("article");el.className="vg";el.dataset.id=v.id;linhas.set(v.id,el);
-      el.innerHTML=`<button aria-expanded="false"><span class="pl">${esc(v.placa)}</span><span class="ln">${esc(trajeto(v.od))} <span class="sub">${esc(base(v.linha))}, ${esc(v.empresa)}</span></span><span class="st"></span>
-      <span class="tr"><i class="fio"></i><i class="fei"></i><i class="gap"></i>${v.paradas.map(p=>`<i class="p" style="left:${pc(p.c)}%"></i>`).join("")}<i class="dev"></i><i class="cam">${CAM}</i><small>${hm(v.ini)}</small><small>${hm(v.fim)}</small></span></button><div class="det" hidden></div>`}
-    const st=el.querySelector(".st");st.className="st "+s.k;st.textContent=v.fimReal!=null?"Concluída":agora<v.ini?"Começa às "+hm(v.ini):s.t;
+      el.innerHTML=`<button aria-expanded="false"><span class="pl">${esc(v.placa)}</span><span class="ln">${esc(trajeto(v.od))} <span class="sub">${esc(base(v.linha))}, ${esc(v.empresa)}${v.partes>1?`, viagem ${v.parte} de ${v.partes}`:""}</span></span><span class="st"></span>
+      <span class="tr"><i class="fio"></i><i class="fei"></i><i class="gap"></i>${v.paradas.map((p,k)=>`<i class="p ${p.troca||v.proxima&&k===v.paradas.length-1?"t":""}" style="left:${pc(p.c)}%"></i>`).join("")}${v.trocas.filter(x=>!x.ponto).map(x=>`<i class="p t x" style="left:${pc(x.t)}%"></i>`).join("")}<i class="dev"></i><i class="cam">${CAM}</i><small>sai ${hm(S0)}</small><small>chega ${hm(v.fim)}</small></span>${textoTroca(v)?`<span class="tm">${esc(textoTroca(v))}</span>`:""}</button><div class="det" hidden></div>`}
+    const st=el.querySelector(".st");st.className="st "+s.k;st.textContent=v.fimReal!=null?"Concluída":s.t;
     const dev=pc(agora);let pos=v.fimReal!=null?100:v.dentro?Math.min(dev,pc(v.paradas[v.i].p)):pc(agora-Math.max(0,s.d));
     if(!v.dentro&&v.fimReal==null&&v.i)pos=Math.min(Math.max(pos,pc(v.paradas[v.i-1].p)),pc(v.paradas[v.i].c)-(agora>v.paradas[v.i].c?3:.5)); // atrasado para antes do ponto
     if(v.fimReal==null&&!v.i&&!v.dentro)pos=0;
     const g=el.querySelector(".gap");el.querySelector(".fei").style.width=pos+"%";el.querySelector(".cam").style.left=pos+"%";el.querySelector(".dev").style.left=dev+"%";
     g.style.left=pos+"%";g.style.width=(s.fora?Math.max(0,dev-pos):0)+"%";g.className="gap "+s.k;
-    el.querySelectorAll(".p").forEach((p,k)=>p.classList.toggle("f",k<v.i||k===v.i&&v.real[k].c!=null));
+    el.querySelectorAll(".p:not(.x)").forEach((p,k)=>p.classList.toggle("f",k<v.i||k===v.i&&v.real[k].c!=null));
     const ab=aberta===v.id,d=el.querySelector(".det");d.hidden=!ab;el.firstElementChild.setAttribute("aria-expanded",ab);if(ab){const h=detalhe(v);if(d.h!==h)d.innerHTML=d.h=h}
     if($("lista").children[i]!==el)$("lista").insertBefore(el,$("lista").children[i]||null)});
   let z=$("semvg");if(!l.length&&!z)$("lista").insertAdjacentHTML("beforeend",`<p class="vazio" id="semvg">Nenhuma viagem com esse filtro.</p>`);else if(l.length)z?.remove();

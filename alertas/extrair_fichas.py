@@ -1,7 +1,8 @@
 """Lê as fichas técnicas (PDF) e gera a base de horários.
 
-Uso: python3 extrair_fichas.py PASTA_DOS_PDFS SAIDA.json [PLACAS.csv]
+Uso: python3 extrair_fichas.py PASTA_DOS_PDFS SAIDA.json [PLACAS.csv [ESCALA.json]]
 PLACAS.csv: colunas linha;sentido;placas (placas separadas por /)
+ESCALA.json: saída do extrair_escala.py, para marcar as trocas de motorista
 Precisa do pdftotext (poppler-utils).
 
 Cada ficha é conferida: a duração calculada pelas paradas tem que bater com
@@ -87,18 +88,52 @@ def ler(pdf):
                 dias=sorted(freq), paradas=paradas), avisos
 
 
+def trocas(ficha, dias):
+    """Segue a sequência de motoristas da escala ao longo da ficha.
+
+    Devolve os minutos (a partir da 0h do dia da ficha) em que outro assume.
+    Quando a escala muda conforme o dia, prefere o dia em que alguém
+    assume na hora da partida e, entre esses, a sequência mais completa.
+    """
+    ini = ficha["paradas"][0]["p"]
+    fim = ini + duracao(ficha["paradas"])
+    achadas = []
+    for janelas in dias:
+        # quem está dirigindo na partida: a janela que começa mais perto dela, ou a que a contém
+        cont = [((ini - i + 35) % 1440, q, i, f) for q, i, f in janelas if (ini - i + 35) % 1440 < (f - i) % 1440 + 35]
+        if not cont:
+            continue
+        folga, quem, i, f = min(cont)
+        t, out = ini + 35 - folga + (f - i) % 1440, []
+        while t < fim - 30:
+            # assume alguém diferente, em até 6 horas
+            prox = [((i - t) % 1440, q, i, f) for q, i, f in janelas if q != quem and (i - t) % 1440 <= 360]
+            if not prox:
+                break
+            espera, quem, i, f = min(prox)
+            t += espera
+            if t < fim - 30:
+                out.append(t)
+            t += (f - i) % 1440
+        achadas.append((folga <= 70, len(out), out))
+    return max(achadas, default=(0, 0, []))[2]
+
+
 def main():
     pasta, saida = sys.argv[1:3]
     placas = {}
     if len(sys.argv) > 3:
         for r in csv.DictReader(open(sys.argv[3], encoding="utf8"), delimiter=";"):
             placas[r["linha"], r["sentido"]] = [p.strip() for p in r["placas"].split("/")]
+    escala = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
     fichas = []
     for pdf in sorted(pathlib.Path(pasta).rglob("*.pdf")):
         f, avisos = ler(pdf)
         f["placas"] = placas.get((f["linha"], f["sentido"]), [])
         if placas and not f["placas"]:
             avisos.append(f"sem placa para {f['linha']} {f['sentido']}")
+        uf, num = f["linha"].split("-")[1:3]
+        f["trocas"] = trocas(f, escala.get(f"{uf} {num}|{f['sentido']}", [])) if f["paradas"] else []
         fichas.append(f)
         for a in avisos:
             print(f"AVISO {pdf.name}: {a}")

@@ -48,9 +48,11 @@ var Simulador = (() => {
   function viagens(fichas, dias, criar, abertura) {
     const out = [];
     for (const { dia0, semana } of dias) for (const f of fichas) if (f.dias.includes(semana)) {
-      const v = criar(f, dia0, ""), ocupada = p => out.some(o => o.placa === p && o.ini < v.fim && v.ini < o.fim);
-      v.placa = f.placas.find(p => !ocupada(p)) || f.placas[0] || "sem placa";
-      v.onde = roteiro(v); out.push(v);
+      // a mesma placa faz todas as viagens da ficha
+      const vs = criar(f, dia0, ""), ini = vs[0].ini, fim = vs[vs.length - 1].fim;
+      const ocupada = p => out.some(o => o.placa === p && o.ini < fim && ini < o.fim);
+      const placa = f.placas.find(p => !ocupada(p)) || f.placas[0] || "sem placa";
+      for (const v of vs) { v.placa = placa; v.onde = roteiro(v); out.push(v); }
     }
     if (abertura) encenar(out, abertura);
     return out;

@@ -8,12 +8,12 @@ const ABC = [["a", "10:00", "10:30"], ["b", "12:00", "12:20"], ["c", "14:00", "1
 
 /* roda minuto a minuto; onde(t) devolve o ponto, null (estrada) ou undefined (sem sinal) */
 function rodar(f, ate, onde, aoPassar) {
-  const c = M.criarCentral(), v = M.criarViagem(f, 0, "AAA0A00"); c.viagens.push(v);
+  const c = M.criarCentral(), vs = M.criarViagens(f, 0, "AAA0A00"), v = vs[0]; c.viagens.push(...vs);
   for (let t = v.ini - 5; t <= ate; t++) {
-    const p = onde(t); if (p !== undefined) c.observar(v, { t, ponto: p });
+    const p = onde(t); if (p !== undefined) for (const x of vs) if (t >= x.ini - 30) c.observar(x, { t, ponto: p });
     c.avaliar(t); aoPassar?.(c, t);
   }
-  return { c, v, tipos: c.alertas.map(a => a.tipo) };
+  return { c, v, vs, tipos: c.alertas.map(a => a.tipo) };
 }
 const agenda = ts => t => { for (const [id, a, b] of ts) if (t >= h(a) && t < h(b)) return id; return null; };
 
@@ -74,3 +74,27 @@ test("encerrar pelo monitor guarda o motivo; atraso visto não reabre", () => {
 });
 test("turnos trocam às 7h, 15h e 23h", () =>
   eq.deepEqual(["06:59", "07:00", "15:00", "23:00"].map(x => M.nomeTurno(h(x))), ["noite", "manhã", "tarde", "noite"]));
+
+/* mesma forma da linha que vai e volta duas vezes, com parada na base no meio */
+const bate = () => { const f = ficha([["a", "01:00", "01:10"], ["b", "04:00", "05:00"], ["a", "08:00", "08:20"],
+  ["a", "11:00", "11:20"], ["b", "15:00", "16:00"], ["b", "17:00", "17:20"], ["a", "21:00", "21:20"]]);
+  f.paradas.forEach(p => { if (p.id === "a") p.n = "CTCE PORTO ALEGRE"; }); return f; };
+test("parada na base divide a ficha em duas viagens", () => {
+  const [x, y, z] = M.criarViagens(bate(), 0, "AAA0A00");
+  eq.equal(z, undefined);
+  eq.deepEqual([x.paradas[0].p, x.fim, y.paradas[0].p, y.fim].map(M.hm), ["01:10", "08:00", "11:20", "21:00"]);
+  eq.equal(x.proxima, y); eq.equal(y.paradas[1].volta, h("17:00"));   // descanso fora da base continua junto
+});
+test("parado na base entre as viagens não gera alerta", () => {
+  const r = rodar(bate(), h("21:10"), agenda([["a", "01:00", "01:10"], ["b", "04:00", "05:00"], ["a", "08:00", "11:20"], ["b", "15:00", "17:20"], ["a", "21:00", "21:30"]]));
+  eq.deepEqual(r.tipos, []); eq.deepEqual(r.vs.map(v => M.hm(v.fimReal)), ["08:00", "21:00"]);
+});
+test("volta atrasada avisa da próxima saída e não duplica alerta", () => {
+  const r = rodar(bate(), h("11:18"), agenda([["a", "01:00", "01:10"], ["b", "04:00", "05:00"], ["a", "11:15", "11:20"]]));
+  eq.deepEqual(r.tipos, ["naochegou"]); eq.match(r.c.alertas[0].texto, /sai de novo às 11:20, com outro motorista/);
+});
+test("troca de motorista em parada e na estrada", () => {
+  const f = ficha(ABC); f.trocas = [h("11:10"), h("12:10")];
+  const [v] = M.criarViagens(f, 0, "AAA0A00");
+  eq.deepEqual(v.trocas, [{ t: h("11:10"), ponto: null }, { t: h("12:10"), ponto: "PONTO b" }]);
+});

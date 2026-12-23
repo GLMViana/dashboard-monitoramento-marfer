@@ -16,9 +16,13 @@ var Motor = (() => {
   const turno = t => Math.floor((t - 420) / 480);
   const nomeTurno = t => TURNOS[((turno(t) % 3) + 3) % 3][0];
 
-  /* Põe as paradas em tempo corrido (virada do dia) e junta a parada repetida.
-     Quando a ficha repete o ponto é porque tem descanso no meio: o caminhão
-     pode sair e voltar, então só vale a hora de voltar e a saída final. */
+  /* Parada repetida na ficha quer dizer que o caminhão ficou parado ali.
+     Em Porto Alegre a viagem acaba, troca o motorista e começa outra.
+     Nos demais pontos é descanso no meio da mesma viagem: o caminhão pode
+     sair e voltar, então vale a hora de voltar e a saída final. */
+  const BASE = /^CTCE PORTO ALEGRE$/i;
+
+  /* Põe as paradas em tempo corrido, contando a virada do dia. */
   function montar(ficha, dia0) {
     const out = [];
     // o dia da ficha é o da partida: chegada 23:40 com saída 00:10 começa na véspera
@@ -26,16 +30,31 @@ var Motor = (() => {
     const corrido = h => { if (h < ant) base += DIA; ant = h; return base + h; };
     for (const p of ficha.paradas) {
       const c = corrido(p.c), s = corrido(p.p), u = out[out.length - 1];
-      if (u && u.id === p.id) { u.volta = c; u.p = s; }
-      else out.push({ id: p.id, n: p.n, km: p.km, c, p: s, volta: null });
+      const repete = u && u.id === p.id;
+      if (repete && !BASE.test(p.n)) { u.volta = c; u.p = s; }
+      else out.push({ id: p.id, n: p.n, c, p: s, volta: null, nova: !!repete, troca: false });
     }
     return out;
   }
 
-  function criarViagem(ficha, dia0, placa) {
-    const paradas = montar(ficha, dia0);
+  /* Uma ficha vira uma ou mais viagens, ligadas entre si por anterior e proxima. */
+  function criarViagens(ficha, dia0, placa) {
+    const grupos = [];
+    for (const p of montar(ficha, dia0)) p.nova || !grupos.length ? grupos.push([p]) : grupos[grupos.length - 1].push(p);
+    const vs = grupos.map((g, k) => criarViagem(ficha, dia0, placa, g, k, grupos.length));
+    vs.forEach((v, k) => { v.anterior = vs[k - 1] || null; v.proxima = vs[k + 1] || null; });
+    return vs;
+  }
+  function criarViagem(ficha, dia0, placa, paradas, parte, partes) {
+    // trocas de motorista dentro desta viagem, em parada ou na estrada
+    const fim = paradas[paradas.length - 1], trocas = [];
+    for (const m of ficha.trocas || []) {
+      const t = dia0 + m, p = paradas.find((p, i) => i && t >= p.c - 10 && t <= p.p + 10);
+      if (p) p.troca = true;
+      if (t > paradas[0].p + 10 && t < fim.c - 10) trocas.push({ t, ponto: p ? p.n : null });
+    }
     return {
-      id: ficha.linha + "/" + ficha.sentido + "/" + dia0, placa, linha: ficha.linha, sentido: ficha.sentido,
+      id: ficha.linha + "/" + ficha.sentido + "/" + dia0 + "/" + parte, parte: parte + 1, partes, trocas, anterior: null, proxima: null, placa, linha: ficha.linha, sentido: ficha.sentido,
       od: ficha.od, uf: ficha.uf, empresa: ficha.empresa, paradas, ini: paradas[0].c, fim: paradas[paradas.length - 1].c,
       i: 0, dentro: false, descanso: false, fimReal: null, ultimo: null, avisado: 0,
       real: paradas.map(() => ({ c: null, p: null, pulou: false }))
@@ -64,7 +83,7 @@ var Motor = (() => {
     /* obs: { t, ponto } com ponto = id do local onde a placa está, ou null na
        estrada. Sem posição do rastreador, simplesmente não chame. */
     function observar(v, { t, ponto }) {
-      if (v.fimReal != null) return;
+      if (v.fimReal != null || v.anterior && v.anterior.fimReal == null) return;
       v.ultimo = t;
       const n = v.paradas.length;
       if (v.dentro && ponto !== v.paradas[v.i].id) {
@@ -102,7 +121,9 @@ var Motor = (() => {
 
     function avaliar(v, t) {
       if (v.fimReal != null || t < v.ini) return;
-      const tol = tolerancia(v), p = v.paradas[v.i], mudo = t - (v.ultimo ?? v.ini);
+      // a placa ainda não voltou da viagem anterior: o alerta de lá já está valendo
+      if (v.anterior && v.anterior.fimReal == null) return;
+      const tol = tolerancia(v), p = v.paradas[v.i], mudo = t - (v.ultimo ?? Math.max(v.ini, v.anterior ? v.anterior.fimReal : 0));
       if (mudo > tol.sinal) {
         const onde = v.dentro ? "Estava em " + p.n : v.i ? `Estava entre ${v.paradas[v.i - 1].n} e ${p.n}` : "Devia estar em " + p.n;
         abrir(v, "semsinal", t, null, mudo, `Rastreador sem posição desde ${hm(t - mudo)}. ${onde}.`);
@@ -119,10 +140,14 @@ var Motor = (() => {
         const alvo = v.descanso ? p.volta : p.c, m = t - alvo;
         if (m > tol.chegada + v.avisado || abertos.has(v.id + "|naochegou|" + v.i))
           abrir(v, "naochegou", t, alvo, m, v.i || v.descanso
-            ? `Devia ter chegado em ${p.n} às ${hm(alvo)} e ainda não chegou.`
+            ? `Devia ter chegado em ${p.n} às ${hm(alvo)} e ainda não chegou.` + seguinte(v, p)
             : `Ainda não se apresentou em ${p.n}. Devia estar lá às ${hm(alvo)}.`);
       }
     }
+
+    const seguinte = (v, p) => p === v.paradas[v.paradas.length - 1] && v.proxima
+      ? ` A placa sai de novo às ${hm(v.proxima.paradas[0].p)}, com outro motorista.`
+      : p.troca ? " Tem troca de motorista ali." : "";
 
     /* Quanto a viagem está fora do previsto agora, em minutos (+ atraso). */
     function desvio(v, t) {
@@ -142,6 +167,6 @@ var Motor = (() => {
       encerrar(a, t, motivo) { a.motivo = motivo; fechar(a, t, "Encerrado pelo monitor"); }
     };
   }
-  return { criarCentral, criarViagem, montar, hm, dur, turno, nomeTurno, PADRAO, DIA };
+  return { criarCentral, criarViagens, montar, hm, dur, turno, nomeTurno, PADRAO, DIA };
 })();
 if (typeof module !== "undefined") module.exports = Motor;
