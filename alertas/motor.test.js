@@ -98,3 +98,8 @@ test("troca de motorista em parada e na estrada", () => {
   const [v] = M.criarViagens(f, 0, "AAA0A00");
   eq.deepEqual(v.trocas, [{ t: h("11:10"), ponto: null }, { t: h("12:10"), ponto: "PONTO b" }]);
 });
+test("com um motorista só na escala, a parada na base é descanso", () => {
+  const f = bate(); f.direto = true;
+  const vs = M.criarViagens(f, 0, "AAA0A00");
+  eq.equal(vs.length, 1); eq.equal(M.hm(vs[0].fim), "21:00"); eq.equal(vs[0].paradas[2].volta, h("11:00"));
+});

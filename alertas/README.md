@@ -15,7 +15,8 @@ python3 extrair_fichas.py PASTA_DOS_PDFS dados/fichas.json dados/placas.csv dado
 python3 montar.py dados/fichas.json dados/painel.html
 ```
 
-Parada repetida na ficha é caminhão parado. Em Porto Alegre ela encerra a viagem, troca o motorista e começa outra;
+Parada repetida na ficha é caminhão parado. Em Porto Alegre ela encerra a viagem, troca o motorista e começa outra,
+a não ser que a escala mostre um motorista só na ficha toda;
 nos outros pontos é descanso dentro da mesma viagem. As demais trocas de motorista vêm da escala.
 
 A pasta `dados/` fica fora do git de propósito: tem rota, horário e placa reais, e este repositório é público.

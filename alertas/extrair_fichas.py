@@ -119,6 +119,14 @@ def trocas(ficha, dias):
     return max(achadas, default=(0, 0, []))[2]
 
 
+def um_motorista(ficha, dias):
+    """Verdadeiro quando, na escala, uma janela só cobre a ficha da partida à última chegada."""
+    ini = ficha["paradas"][0]["p"]
+    ult = ficha["paradas"][-1]
+    fim = duracao(ficha["paradas"]) - (ult["p"] - ult["c"]) % 1440
+    return any((ini - i + 35) % 1440 <= 70 and (f - ini) % 1440 >= fim for j in dias for _, i, f in j)
+
+
 def main():
     pasta, saida = sys.argv[1:3]
     placas = {}
@@ -134,6 +142,7 @@ def main():
             avisos.append(f"sem placa para {f['linha']} {f['sentido']}")
         uf, num = f["linha"].split("-")[1:3]
         f["trocas"] = trocas(f, escala.get(f"{uf} {num}|{f['sentido']}", [])) if f["paradas"] else []
+        f["direto"] = bool(f["paradas"]) and um_motorista(f, escala.get(f"{uf} {num}|{f['sentido']}", []))
         fichas.append(f)
         for a in avisos:
             print(f"AVISO {pdf.name}: {a}")

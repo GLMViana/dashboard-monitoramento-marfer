@@ -17,7 +17,8 @@ var Motor = (() => {
   const nomeTurno = t => TURNOS[((turno(t) % 3) + 3) % 3][0];
 
   /* Parada repetida na ficha quer dizer que o caminhão ficou parado ali.
-     Em Porto Alegre a viagem acaba, troca o motorista e começa outra.
+     Em Porto Alegre a viagem acaba, troca o motorista e começa outra, a não
+     ser que a escala mostre um motorista só na ficha toda (ficha.direto).
      Nos demais pontos é descanso no meio da mesma viagem: o caminhão pode
      sair e voltar, então vale a hora de voltar e a saída final. */
   const BASE = /^CTCE PORTO ALEGRE$/i;
@@ -31,7 +32,7 @@ var Motor = (() => {
     for (const p of ficha.paradas) {
       const c = corrido(p.c), s = corrido(p.p), u = out[out.length - 1];
       const repete = u && u.id === p.id;
-      if (repete && !BASE.test(p.n)) { u.volta = c; u.p = s; }
+      if (repete && (ficha.direto || !BASE.test(p.n))) { u.volta = c; u.p = s; }
       else out.push({ id: p.id, n: p.n, c, p: s, volta: null, nova: !!repete, troca: false });
     }
     return out;
