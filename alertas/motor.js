@@ -4,6 +4,7 @@
    já vêm nesse horário em todos os estados, Mato Grosso incluído. */
 var Motor = (() => {
   const DIA = 1440;
+  const LIMITE = 360;   // minutos depois do fim previsto em que a viagem deixa de ser acompanhada
   const PADRAO = { cedo: 5, saida: 10, chegada: 15, sinal: 15 };
   const TURNOS = [["manhã", 420, 900], ["tarde", 900, 1380], ["noite", 1380, 1860]];
 
@@ -64,7 +65,7 @@ var Motor = (() => {
     return {
       id: ficha.linha + "/" + ficha.sentido + "/" + dia0 + "/" + parte, parte: parte + 1, partes, trocas, anterior: null, proxima: null, placa, linha: ficha.linha, sentido: ficha.sentido,
       od: ficha.od, uf: ficha.uf, empresa: ficha.empresa, paradas, ini: paradas[0].c, fim: paradas[paradas.length - 1].c,
-      i: 0, dentro: false, descanso: false, fimReal: null, ultimo: null, avisado: 0,
+      i: 0, dentro: false, descanso: false, fimReal: null, ultimo: null, buraco: null, perdida: false, avisado: 0,
       real: paradas.map(() => ({ c: null, p: null, pulou: false }))
     };
   }
@@ -92,6 +93,7 @@ var Motor = (() => {
        estrada. Sem posição do rastreador, simplesmente não chame. */
     function observar(v, { t, ponto }) {
       if (v.fimReal != null || v.anterior && v.anterior.fimReal == null) return;
+      if (v.ultimo != null && t - v.ultimo > tolerancia(v).sinal) v.buraco = [v.ultimo, t];
       v.ultimo = t;
       const n = v.paradas.length;
       if (v.dentro && ponto !== v.paradas[v.i].id) {
@@ -131,6 +133,12 @@ var Motor = (() => {
       if (v.fimReal != null || t < v.ini) return;
       // a placa ainda não voltou da viagem anterior: o alerta de lá já está valendo
       if (v.anterior && v.anterior.fimReal == null) return;
+      // chegada que o rastreador não registrou não pode ficar cobrando para sempre nem travar a próxima viagem
+      if (t > v.fim + LIMITE) {
+        v.fimReal = t; v.perdida = true;
+        for (const a of [...abertos.values()]) if (a.viagem === v) { a.perdido = true; fechar(a, t, `${dur(LIMITE)} depois do previsto e sem confirmação de chegada`); }
+        return;
+      }
       const tol = tolerancia(v), p = v.paradas[v.i], mudo = t - (v.ultimo ?? Math.max(v.ini, v.anterior ? v.anterior.fimReal : 0));
       if (mudo > tol.sinal) {
         const onde = v.dentro ? "Estava em " + p.n : v.i ? `Estava entre ${v.paradas[v.i - 1].n} e ${p.n}` : "Devia estar em " + p.n;
@@ -148,10 +156,14 @@ var Motor = (() => {
         const alvo = v.descanso ? p.volta : p.c, m = t - alvo;
         if (m > tol.chegada + v.avisado || abertos.has(v.id + "|naochegou|" + v.i))
           abrir(v, "naochegou", t, alvo, m, v.i || v.descanso
-            ? `Devia ter chegado em ${p.n} às ${hm(alvo)} e ainda não chegou.` + seguinte(v, p)
+            ? `Devia ter chegado em ${p.n} às ${hm(alvo)} e ainda não chegou.` + falha(v, alvo) + seguinte(v, p)
             : `Ainda não se apresentou em ${p.n}. Devia estar lá às ${hm(alvo)}.`);
       }
     }
+
+    // o sinal sumiu bem na hora prevista: avisa, mas sem afirmar que o caminhão não passou
+    const falha = (v, alvo) => v.buraco && v.buraco[1] > alvo - 30 && v.buraco[0] < alvo + 60
+      ? ` O rastreador ficou sem posição das ${hm(v.buraco[0])} às ${hm(v.buraco[1])}, então ele pode ter passado por lá.` : "";
 
     const seguinte = (v, p) => p === v.paradas[v.paradas.length - 1] && v.proxima
       ? ` A placa sai de novo às ${hm(v.proxima.paradas[0].p)}, com outro motorista.`

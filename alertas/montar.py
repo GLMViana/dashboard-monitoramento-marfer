@@ -16,6 +16,7 @@ html = (aqui / "painel.modelo.html").read_text("utf8")
 for chave, valor in {
     "@@LOGO@@": logo,
     "@@MOTOR@@": (aqui / "motor.js").read_text("utf8"),
+    "@@TEXTOS@@": (aqui / "textos.js").read_text("utf8"),
     "@@SIMULADOR@@": (aqui / "simulador.js").read_text("utf8"),
     "@@FICHAS@@": json.dumps(fichas, ensure_ascii=False).replace("<", "\\u003c"),
 }.items():

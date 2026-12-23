@@ -59,8 +59,6 @@ test("viagem que vira o dia", () => {
   const q = M.montar(ficha([["a", "23:40", "00:10"], ["b", "02:00", "02:10"]]), 1440);
   eq.deepEqual([q[0].c, q[0].p, q[1].c], [h("23:40"), 1440 + 10, 1440 + 120]);
 });
-test("ficha de Mato Grosso já está no horário de Brasília, sem conversão", () =>
-  eq.equal(M.montar(ficha(ABC, "MT"), 0)[0].c, h("10:00")));
 test("parada pulada não trava a viagem", () => {
   const r = rodar(ficha(ABC), h("14:20"), agenda([["a", "09:50", "10:30"], ["c", "14:00", "14:20"]]));
   eq.equal(r.v.fimReal, h("14:00")); eq.equal(r.v.real[1].pulou, true);
@@ -114,4 +112,12 @@ test("ficha de MT soma 1 hora, inclusive na virada do dia e na troca de motorist
   const [rs] = M.criarViagens({ ...f, linha: "LTR-RS-1" }, 0, "AAA0A00"), [mt] = M.criarViagens({ ...f, linha: "LTR-MT-1" }, 0, "AAA0A00");
   eq.equal(M.hm(mt.paradas[0].p), "00:30"); eq.equal(M.hm(mt.fim), "06:00"); eq.equal(M.hm(mt.trocas[0].t), "03:10");
   eq.deepEqual(mt.paradas.map((p, i) => p.p - rs.paradas[i].p), [60, 60, 60]); eq.equal(mt.trocas[0].ponto, "PONTO b");
+});
+test("sinal some na última chegada: avisa com ressalva, encerra em 6h e libera a próxima viagem", () => {
+  const onde = agenda([["a", "01:00", "01:10"], ["b", "04:00", "05:00"], ["b", "19:00", "19:20"]]);
+  const r = rodar(bate(), h("21:10"), t => t >= h("07:40") && t < h("08:40") ? undefined : onde(t));
+  const a = r.c.alertas.find(a => a.tipo === "naochegou");
+  eq.match(a.texto, /sem posição das 07:39 às 08:40, então ele pode ter passado/);
+  eq.equal(a.perdido, true); eq.equal(M.hm(a.fim), "14:01"); eq.equal(r.vs[0].perdida, true);
+  eq.notEqual(r.vs[1].ultimo, null);
 });

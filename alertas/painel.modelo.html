@@ -132,17 +132,13 @@ td input{width:84px;text-align:right}
 </section>
 </main>
 <script>@@MOTOR@@</script>
+<script>@@TEXTOS@@</script>
 <script>@@SIMULADOR@@</script>
 <script>{
 const FICHAS=@@FICHAS@@;
-const {hm,dur,turno,nomeTurno,PADRAO,DIA}=Motor, $=i=>document.getElementById(i);
+const {hm,dur,turno,nomeTurno,PADRAO,DIA}=Motor, {nome,trajeto,base,TIPOS}=Textos, $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const SIGLA=/^(ctce|cdd|ac|agf|agc|cel|cte|cee|cto|ce|sc|rs|ba|mt|pr|pae|lem|smv|saj|br)$/i, MIN=/^(de|da|do|das|dos|e|x)$/i;
-const nome=s=>s.replace(/[^\s\/]+/g,w=>SIGLA.test(w)?w.toUpperCase():MIN.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1).toLowerCase());
-const trajeto=s=>nome(s.replace(/\bPAE\b/g,"Porto Alegre").replace(/\bSTA /g,"Santa ").replace(/Cruz Sul/i,"Cruz do Sul")).replace(/\s*(\/| x )\s*/g," → ");
-const base=l=>l.split("-").slice(1,3).join(" ");       // LTR-RS-91990-A8 vira RS 91990
 FICHAS.forEach(f=>f.paradas.forEach(p=>p.n=nome(p.n)));
-const TIPOS={cedo:"Saiu antes da hora",naosaiu:"Não saiu",naochegou:"Não chegou",semsinal:"Sem sinal"};
 const MOTIVOS=["Falei com o motorista","Trânsito ou obra","Demora na carga ou descarga","Problema mecânico","Falha do rastreador","Alerta indevido"];
 
 /* tolerâncias por linha, guardadas neste navegador */
@@ -198,7 +194,8 @@ const cidade=n=>n.replace(/^\S+ /,"");
 function textoTroca(v){const l=v.trocas.map(x=>`${hm(x.t)} ${x.ponto?"em "+cidade(x.ponto):"na estrada"}`);
   if(v.proxima)l.push(`${hm(v.fim)} em ${cidade(v.paradas[v.paradas.length-1].n)}, e a placa sai de novo às ${hm(v.proxima.paradas[0].p)}`);
   return l.length?(l.length>1?"Trocas":"Troca")+" de motorista: "+l.join("; ")+".":""}
-function situacao(v){const a=C.abertos().find(a=>a.viagem===v),d=Math.round(C.desvio(v,agora));
+function situacao(v){if(v.perdida)return{k:"ci",t:"Sem confirmação de chegada",d:0};
+  const a=C.abertos().find(a=>a.viagem===v),d=Math.round(C.desvio(v,agora));
   if(a?.tipo==="semsinal")return{k:"ci",t:"Sem sinal há "+dur(a.min),fora:1,d};
   if(a?.tipo==="cedo")return{k:"at",t:"Saiu "+dur(a.min)+" antes",fora:1,d:0};
   if(a)return{k:"gr",t:dur(d)+" de atraso",fora:1,d};
@@ -221,7 +218,7 @@ function lista(){
     if(!el){el=document.createElement("article");el.className="vg";el.dataset.id=v.id;linhas.set(v.id,el);
       el.innerHTML=`<button aria-expanded="false"><span class="pl">${esc(v.placa)}</span><span class="ln">${esc(trajeto(v.od))} <span class="sub">${esc(base(v.linha))}, ${esc(v.empresa)}${v.partes>1?`, viagem ${v.parte} de ${v.partes}`:""}</span></span><span class="st"></span>
       <span class="tr"><i class="fio"></i><i class="fei"></i><i class="gap"></i>${v.paradas.map((p,k)=>`<i class="p ${p.troca||v.proxima&&k===v.paradas.length-1?"t":""}" style="left:${pc(p.c)}%"></i>`).join("")}${v.trocas.filter(x=>!x.ponto).map(x=>`<i class="p t x" style="left:${pc(x.t)}%"></i>`).join("")}<i class="dev"></i><i class="cam">${CAM}</i><small>sai ${hm(S0)}</small><small>chega ${hm(v.fim)}</small></span>${textoTroca(v)?`<span class="tm">${esc(textoTroca(v))}</span>`:""}</button><div class="det" hidden></div>`}
-    const st=el.querySelector(".st");st.className="st "+s.k;st.textContent=v.fimReal!=null?"Concluída":s.t;
+    const st=el.querySelector(".st");st.className="st "+s.k;st.textContent=v.fimReal!=null&&!v.perdida?"Concluída":s.t;
     const dev=pc(agora);let pos=v.fimReal!=null?100:v.dentro?Math.min(dev,pc(v.paradas[v.i].p)):pc(agora-Math.max(0,s.d));
     if(!v.dentro&&v.fimReal==null&&v.i)pos=Math.min(Math.max(pos,pc(v.paradas[v.i-1].p)),pc(v.paradas[v.i].c)-(agora>v.paradas[v.i].c?3:.5)); // atrasado para antes do ponto
     if(v.fimReal==null&&!v.i&&!v.dentro)pos=0;
